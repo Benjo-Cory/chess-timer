@@ -1,1 +1,80 @@
-console.log('Happy developing ✨')
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Schachuhr</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1e1e">
+    <link rel="apple-touch-icon" href="icon.png">
+</head>
+<body>
+
+<!-- 1. Startmenü -->
+<div id="mainMenu" class="menu-overlay">
+    <div class="menu-content main-menu-content">
+        <img src="icon.png" alt="Schachuhr Logo" class="menu-logo">
+        <h1>Schach</h1>
+        <button id="playMenuBtn" class="chess-btn">Spielen</button>
+        <button id="settingsMenuBtn" class="secondary-btn">Einstellungen</button>
+    </div>
+</div>
+
+<!-- 2. Spielzeit-Auswahl -->
+<div id="playMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content play-menu-content">
+        <h2>Spielen</h2>
+        <p class="menu-label">Spielzeit wählen</p>
+        <div class="time-options-group">
+            <button class="time-option" data-seconds="180">3 Min</button>
+            <button class="time-option" data-seconds="300">5 Min</button>
+            <button class="time-option selected" data-seconds="600">10 Min</button>
+            <button class="time-option" data-seconds="900">15 Min</button>
+        </div>
+        <br>
+        <button id="startGameBtn" class="chess-btn">Spiel starten</button>
+        <button id="backToMainBtn" class="back-btn">Zurück</button>
+    </div>
+</div>
+
+<!-- 3. Einstellungs-Menü -->
+<div id="settingsMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content settings-menu-content">
+        <h2>Einstellungen</h2>
+        <div class="setting-item">
+            <label for="volumeSlider">Klick-Lautstärke: <span id="volumeValue">50%</span></label>
+            <input type="range" id="volumeSlider" min="0" max="100" value="50">
+        </div>
+        <button id="testSoundBtn" class="secondary-btn">Ton testen</button>
+        <button id="backFromSettingsBtn" class="back-btn">Zurück</button>
+    </div>
+</div>
+
+<!-- Oberer Spieler (auf dem Kopf) -->
+<div id="player2" class="clock rotated" onclick="switchTurn(2)">
+    <span id="time2">10:00</span>
+    <span id="moves2" class="move-counter">Züge: 0</span>
+</div>
+
+<!-- Steuerleiste in der Mitte -->
+<div class="controls">
+    <button id="backToMenuFromClockBtn">Menü</button>
+    <button id="pauseBtn" onclick="togglePause()">Pause</button>
+    <button onclick="resetGame()">Reset</button>
+</div>
+
+<!-- Unterer Spieler -->
+<div id="player1" class="clock" onclick="switchTurn(1)">
+    <span id="time1">10:00</span>
+    <span id="moves1" class="move-counter">Züge: 0</span>
+</div>
+
+<script src="script.js"></script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js');
+    }
+</script>
+</body>
+</html>

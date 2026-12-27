@@ -1,0 +1,232 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background-color: #1e1e1e;
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+}
+
+.clock {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 20vw;
+    font-weight: bold;
+    background-color: #2c2c2c;
+    color: #888888;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+
+
+.move-counter {
+    font-size: 18px;
+    font-weight: normal;
+    margin-top: 8px;
+    opacity: 0.8;
+}
+
+
+/* Dreht die obere Uhr für den Gegner um 180 Grad */
+.rotated {
+    transform: rotate(180deg);
+}
+
+/* Farbe für den Spieler, der gerade am Zug ist */
+.clock.active {
+    background-color: #81b64c;
+    color: #ffffff;
+}
+
+/* Farbe, wenn die Zeit abgelaufen ist */
+.clock.timeout {
+    background-color: #e53935;
+    color: #ffffff;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px;
+    background-color: #121212;
+    gap: 10px;
+}
+
+select, button {
+    padding: 10px 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: #333333;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+button:active {
+    background-color: #555555;
+}
+
+/* Hauptmenü (Overlay) */
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #1e1e1e;
+  display: flex; /* wird via JS zu none */
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.menu-content {
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  min-width: 260px;
+}
+
+.main-menu-content h1 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 48px;
+}
+
+.play-menu-content h2 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 32px;
+}
+
+.menu-label {
+  margin-bottom: 20px;
+  opacity: 0.7;
+  font-size: 16px;
+}
+
+/* Chess.com-ähnlicher Button */
+.chess-btn {
+  background-color: #81b64c;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 15px 60px;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  box-shadow: 0 4px 0 #5d8a3a;
+  margin: 8px auto;
+  display: inline-block;
+}
+
+.chess-btn:hover {
+  background-color: #95c95a;
+}
+
+.chess-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #5d8a3a;
+}
+
+/* Rück-Button */
+.back-btn {
+  background-color: #333;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 30px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 20px;
+  display: block;
+}
+
+.back-btn:hover {
+  background-color: #555;
+}
+
+/* Zeit-Auswahl Buttons */
+.time-option {
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 18px;
+  margin: 0 8px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  display: inline-block;
+}
+
+.time-option:hover {
+  background: #555;
+}
+
+.time-option.selected {
+  background: #81b64c;
+}
+
+/* Content Overlay Text centering */
+.menu-content h1, .menu-content h2, .menu-content p {
+  text-align: center;
+}
+
+/* Logo im Hauptmenü */
+.menu-logo {
+    width: 90px;
+    height: 90px;
+    border-radius: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Zweiter Button (Einstellungen / Ton testen) */
+.secondary-btn {
+    background-color: #333333;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 35px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 12px auto 0 auto;
+    display: block;
+    transition: background-color 0.15s;
+}
+
+.secondary-btn:hover {
+    background-color: #4a4a4a;
+}
+
+/* Lautstärke-Regler */
+.setting-item {
+    margin: 25px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+}
+
+input[type="range"] {
+    width: 240px;
+    accent-color: #81b64c;
+    cursor: pointer;
+}
