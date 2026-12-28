@@ -9,18 +9,24 @@ let timerInterval = null;
 let isPaused = false;
 let wakeLock = null;
 
-// Gespeicherte Einstellungen laden
+// Elo & Spieler-Variablen
+let players = JSON.parse(localStorage.getItem('chessClockPlayers')) || [];
+let selectedPlayer1Id = null;
+let selectedPlayer2Id = null;
+let isEloEnabled = localStorage.getItem('chessClockEloEnabled') !== null
+    ? localStorage.getItem('chessClockEloEnabled') === 'true'
+    : true;
+let matchScored = false;
+
+// Einstellungen laden
 let clickVolume = localStorage.getItem('chessClockVolume') !== null
     ? parseFloat(localStorage.getItem('chessClockVolume'))
     : 0.5;
-
 let isVibrateEnabled = localStorage.getItem('chessClockVibrate') !== null
     ? localStorage.getItem('chessClockVibrate') === 'true'
     : true;
-
 let currentTheme = localStorage.getItem('chessClockTheme') || 'chess';
 
-// Theme sofort anwenden
 function applyTheme(themeName) {
     document.body.classList.remove('theme-wood', 'theme-amoled');
     if (themeName === 'wood') document.body.classList.add('theme-wood');
@@ -29,16 +35,21 @@ function applyTheme(themeName) {
 }
 applyTheme(currentTheme);
 
+function savePlayers() {
+    localStorage.setItem('chessClockPlayers', JSON.stringify(players));
+}
+
+function getPlayerById(id) {
+    return players.find(p => p.id === id) || null;
+}
+
 // Klick-Ton & Vibration
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function triggerFeedback() {
-    // Vibration (funktioniert auf Android-Smartphones)
     if (isVibrateEnabled && 'vibrate' in navigator) {
         navigator.vibrate(35);
     }
-
-    // Klick-Ton
     if (clickVolume <= 0) return;
     if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -61,20 +72,16 @@ function triggerFeedback() {
     osc.stop(audioCtx.currentTime + 0.03);
 }
 
-// Vollbildmodus umschalten
 function toggleFullscreen() {
     if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {
             alert('Vollbild wird von diesem Browser nicht unterstützt.');
         });
-    } else {
-        if (document.exitFullscreen) {
-            document.exitFullscreen();
-        }
+    } else if (document.exitFullscreen) {
+        document.exitFullscreen();
     }
 }
 
-// Bildschirm anlassen
 async function keepScreenAwake() {
     try {
         if ('wakeLock' in navigator && !wakeLock) {
@@ -91,11 +98,24 @@ function formatTime(seconds) {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+function isRatedMatch() {
+    return isEloEnabled && selectedPlayer1Id !== null && selectedPlayer2Id !== null;
+}
+
 function updateDisplay() {
     document.getElementById('time1').textContent = formatTime(time1);
     document.getElementById('time2').textContent = formatTime(time2);
     document.getElementById('moves1').textContent = `Züge: ${moves1}`;
     document.getElementById('moves2').textContent = `Züge: ${moves2}`;
+
+    const p1Obj = getPlayerById(selectedPlayer1Id);
+    const p2Obj = getPlayerById(selectedPlayer2Id);
+
+    document.getElementById('label1').textContent = p1Obj ? `${p1Obj.name} (${p1Obj.elo})` : '';
+    document.getElementById('label2').textContent = p2Obj ? `${p2Obj.name} (${p2Obj.elo})` : '';
+
+    const openResultBtn = document.getElementById('openResultBtn');
+    openResultBtn.style.display = isRatedMatch() ? 'inline-block' : 'none';
 
     const p1 = document.getElementById('player1');
     const p2 = document.getElementById('player2');
@@ -116,13 +136,20 @@ function startTimer() {
 
         if (activePlayer === 1 && time1 > 0) {
             time1--;
-            if (time1 === 0) stopGame();
+            if (time1 === 0) handleTimeout(1);
         } else if (activePlayer === 2 && time2 > 0) {
             time2--;
-            if (time2 === 0) stopGame();
+            if (time2 === 0) handleTimeout(2);
         }
         updateDisplay();
     }, 1000);
+}
+
+function handleTimeout(loserSlot) {
+    stopGame();
+    if (isRatedMatch() && !matchScored) {
+        openResultModal();
+    }
 }
 
 function switchTurn(clickedPlayer) {
@@ -157,6 +184,7 @@ function stopGame() {
 function resetGame() {
     stopGame();
     isPaused = false;
+    matchScored = false;
     document.getElementById('pauseBtn').textContent = 'Pause';
     time1 = startTime1;
     time2 = startTime2;
@@ -168,13 +196,279 @@ function resetGame() {
     updateDisplay();
 }
 
-// Menüs & Navigation
+// Personen-Menü & Passwort-Logik
 const mainMenu = document.getElementById('mainMenu');
+const playersMenu = document.getElementById('playersMenu');
 const playMenu = document.getElementById('playMenu');
 const customTimeMenu = document.getElementById('customTimeMenu');
 const settingsMenu = document.getElementById('settingsMenu');
+const choosePersonModal = document.getElementById('choosePersonModal');
+const passwordModal = document.getElementById('passwordModal');
+const resultModal = document.getElementById('resultModal');
 
+function renderPlayersList() {
+    const list = document.getElementById('playersList');
+    list.innerHTML = '';
+
+    if (players.length === 0) {
+        list.innerHTML = '<p class="menu-label">Noch keine Personen hinzugefügt.</p>';
+        return;
+    }
+
+    const sorted = [...players].sort((a, b) => b.elo - a.elo);
+
+    sorted.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        const lockIcon = p.password ? '🔒 ' : '';
+        card.innerHTML = `
+            <div><strong>${lockIcon}${p.name}</strong></div>
+            <div>
+                <span class="player-elo-badge">${p.elo} Elo</span>
+                <button class="delete-player-btn" onclick="deletePlayer('${p.id}')">✕</button>
+            </div>
+        `;
+        list.appendChild(card);
+    });
+}
+
+window.deletePlayer = function(id) {
+    const person = getPlayerById(id);
+    if (!person) return;
+
+    if (person.password) {
+        const entered = prompt(`Passwort für ${person.name} eingeben, um das Profil zu löschen:`);
+        if (entered !== person.password) {
+            alert('Falsches Passwort!');
+            return;
+        }
+    }
+
+    players = players.filter(p => p.id !== id);
+    if (selectedPlayer1Id === id) selectedPlayer1Id = null;
+    if (selectedPlayer2Id === id) selectedPlayer2Id = null;
+    savePlayers();
+    renderPlayersList();
+    updateSelectedPlayerButtons();
+};
+
+document.getElementById('playersMenuBtn').addEventListener('click', () => {
+    renderPlayersList();
+    mainMenu.style.display = 'none';
+    playersMenu.style.display = 'flex';
+});
+
+document.getElementById('backFromPlayersBtn').addEventListener('click', () => {
+    playersMenu.style.display = 'none';
+    mainMenu.style.display = 'flex';
+});
+
+document.getElementById('addPlayerBtn').addEventListener('click', () => {
+    const nameInput = document.getElementById('newPlayerName');
+    const passInput = document.getElementById('newPlayerPass');
+    const name = nameInput.value.trim();
+    const password = passInput.value;
+
+    if (!name) {
+        alert('Bitte gib einen Namen ein.');
+        return;
+    }
+
+    if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        alert('Dieser Name existiert bereits.');
+        return;
+    }
+
+    players.push({
+        id: Date.now().toString(),
+        name: name,
+        password: password,
+        elo: 300
+    });
+
+    savePlayers();
+    nameInput.value = '';
+    passInput.value = '';
+    renderPlayersList();
+});
+
+let choosingForSlot = 1;
+let pendingPlayerChoice = null;
+
+function updateSelectedPlayerButtons() {
+    const p1 = getPlayerById(selectedPlayer1Id);
+    const p2 = getPlayerById(selectedPlayer2Id);
+
+    document.getElementById('selectP1Btn').textContent = p1 ? `${p1.name} (${p1.elo})` : 'Gast';
+    document.getElementById('selectP2Btn').textContent = p2 ? `${p2.name} (${p2.elo})` : 'Gast';
+}
+
+function openChoosePersonModal(slot) {
+    choosingForSlot = slot;
+    document.getElementById('choosePersonTitle').textContent =
+        slot === 1 ? 'Spieler 1 (Unten) wählen' : 'Spieler 2 (Oben) wählen';
+
+    const list = document.getElementById('choosePersonList');
+    list.innerHTML = '';
+
+    const guestBtn = document.createElement('button');
+    guestBtn.className = 'player-card-btn';
+    guestBtn.innerHTML = `<span>Gast (Ohne Elo)</span><span>-</span>`;
+    guestBtn.onclick = () => {
+        if (choosingForSlot === 1) selectedPlayer1Id = null;
+        else selectedPlayer2Id = null;
+        updateSelectedPlayerButtons();
+        choosePersonModal.style.display = 'none';
+        playMenu.style.display = 'flex';
+    };
+    list.appendChild(guestBtn);
+
+    const otherSlotId = slot === 1 ? selectedPlayer2Id : selectedPlayer1Id;
+
+    players.forEach(p => {
+        if (p.id === otherSlotId) return;
+
+        const btn = document.createElement('button');
+        btn.className = 'player-card-btn';
+        const lockIcon = p.password ? '🔒 ' : '';
+        btn.innerHTML = `<span>${lockIcon}${p.name}</span><span class="player-elo-badge">${p.elo}</span>`;
+        btn.onclick = () => {
+            if (p.password) {
+                pendingPlayerChoice = p;
+                document.getElementById('passwordModalTitle').textContent = `Passwort für ${p.name}`;
+                document.getElementById('verifyPasswordInput').value = '';
+                document.getElementById('passwordErrorMsg').style.display = 'none';
+                choosePersonModal.style.display = 'none';
+                passwordModal.style.display = 'flex';
+            } else {
+                assignPlayerToSlot(p.id);
+                choosePersonModal.style.display = 'none';
+                playMenu.style.display = 'flex';
+            }
+        };
+        list.appendChild(btn);
+    });
+
+    playMenu.style.display = 'none';
+    choosePersonModal.style.display = 'flex';
+}
+
+function assignPlayerToSlot(playerId) {
+    if (choosingForSlot === 1) selectedPlayer1Id = playerId;
+    else selectedPlayer2Id = playerId;
+    updateSelectedPlayerButtons();
+}
+
+document.getElementById('selectP1Btn').addEventListener('click', () => openChoosePersonModal(1));
+document.getElementById('selectP2Btn').addEventListener('click', () => openChoosePersonModal(2));
+
+document.getElementById('cancelChoosePersonBtn').addEventListener('click', () => {
+    choosePersonModal.style.display = 'none';
+    playMenu.style.display = 'flex';
+});
+
+document.getElementById('confirmPasswordBtn').addEventListener('click', () => {
+    const entered = document.getElementById('verifyPasswordInput').value;
+    if (pendingPlayerChoice && entered === pendingPlayerChoice.password) {
+        assignPlayerToSlot(pendingPlayerChoice.id);
+        pendingPlayerChoice = null;
+        passwordModal.style.display = 'none';
+        playMenu.style.display = 'flex';
+    } else {
+        document.getElementById('passwordErrorMsg').style.display = 'block';
+    }
+});
+
+document.getElementById('cancelPasswordBtn').addEventListener('click', () => {
+    pendingPlayerChoice = null;
+    passwordModal.style.display = 'none';
+    choosePersonModal.style.display = 'flex';
+});
+
+// Elo-Berechnung & Ergebnis-Fenster
+function calculateNewElo(ratingA, ratingB, scoreA) {
+    const K = 32;
+    const expectedA = 1 / (1 + Math.pow(10, (ratingB - ratingA) / 400));
+    const newRating = Math.round(ratingA + K * (scoreA - expectedA));
+    return Math.max(100, newRating);
+}
+
+function openResultModal() {
+    if (!isRatedMatch()) return;
+
+    if (activePlayer && !isPaused) {
+        togglePause();
+    }
+
+    const p1 = getPlayerById(selectedPlayer1Id);
+    const p2 = getPlayerById(selectedPlayer2Id);
+
+    document.getElementById('winP1Btn').textContent = `${p1.name} gewinnt`;
+    document.getElementById('winP2Btn').textContent = `${p2.name} gewinnt`;
+
+    document.getElementById('resultButtonsGroup').style.display = matchScored ? 'none' : 'flex';
+    if (!matchScored) {
+        document.getElementById('eloSummaryBox').style.display = 'none';
+        document.getElementById('closeResultBtn').textContent = 'Abbrechen';
+    }
+
+    resultModal.style.display = 'flex';
+}
+
+function processMatchResult(scoreP1) {
+    if (matchScored) return;
+
+    const p1 = getPlayerById(selectedPlayer1Id);
+    const p2 = getPlayerById(selectedPlayer2Id);
+    if (!p1 || !p2) return;
+
+    const scoreP2 = 1 - scoreP1;
+    const oldElo1 = p1.elo;
+    const oldElo2 = p2.elo;
+
+    p1.elo = calculateNewElo(oldElo1, oldElo2, scoreP1);
+    p2.elo = calculateNewElo(oldElo2, oldElo1, scoreP2);
+
+    const diff1 = p1.elo - oldElo1;
+    const diff2 = p2.elo - oldElo2;
+
+    savePlayers();
+    matchScored = true;
+    stopGame();
+    updateDisplay();
+    updateSelectedPlayerButtons();
+
+    const formatDiff = (d) => (d >= 0 ? `+${d}` : `${d}`);
+    const summaryBox = document.getElementById('eloSummaryBox');
+    summaryBox.innerHTML = `<strong>Neue Elo-Wertung:</strong><br><br>
+        ${p1.name}: ${oldElo1} → <strong>${p1.elo}</strong> (${formatDiff(diff1)})<br>
+        ${p2.name}: ${oldElo2} → <strong>${p2.elo}</strong> (${formatDiff(diff2)})`;
+
+    document.getElementById('resultButtonsGroup').style.display = 'none';
+    summaryBox.style.display = 'block';
+    document.getElementById('closeResultBtn').textContent = 'Fertig';
+}
+
+document.getElementById('openResultBtn').addEventListener('click', openResultModal);
+document.getElementById('winP1Btn').addEventListener('click', () => processMatchResult(1));
+document.getElementById('winP2Btn').addEventListener('click', () => processMatchResult(0));
+document.getElementById('drawBtn').addEventListener('click', () => processMatchResult(0.5));
+
+document.getElementById('closeResultBtn').addEventListener('click', () => {
+    resultModal.style.display = 'none';
+    if (matchScored) {
+        selectedPlayer1Id = null;
+        selectedPlayer2Id = null;
+        updateSelectedPlayerButtons();
+        resetGame();
+        playMenu.style.display = 'none';
+        mainMenu.style.display = 'flex';
+    }
+});
+
+// Navigation, Zeiten & Einstellungen
 document.getElementById('playMenuBtn').addEventListener('click', () => {
+    updateSelectedPlayerButtons();
     mainMenu.style.display = 'none';
     playMenu.style.display = 'flex';
 });
@@ -194,7 +488,6 @@ document.getElementById('backFromSettingsBtn').addEventListener('click', () => {
     mainMenu.style.display = 'flex';
 });
 
-// Spielzeit-Auswahl (Presets)
 const timeOptions = document.querySelectorAll('.time-option[data-seconds]');
 const customTimeBtn = document.getElementById('customTimeBtn');
 const customTimeInfo = document.getElementById('customTimeInfo');
@@ -212,8 +505,11 @@ timeOptions.forEach(btn => {
     });
 });
 
-// Wunschzeit-Menü (Zahnrad)
+const eloEnabledToggle = document.getElementById('eloEnabledToggle');
+eloEnabledToggle.checked = isEloEnabled;
+
 customTimeBtn.addEventListener('click', () => {
+    eloEnabledToggle.checked = isEloEnabled;
     playMenu.style.display = 'none';
     customTimeMenu.style.display = 'flex';
 });
@@ -229,16 +525,20 @@ document.getElementById('saveCustomTimeBtn').addEventListener('click', () => {
     const p2Min = parseInt(document.getElementById('p2Min').value, 10) || 0;
     const p2Sec = parseInt(document.getElementById('p2Sec').value, 10) || 0;
 
-    const total1 = Math.max(1, p1Min * 60 + p1Sec); // Mindestens 1 Sekunde
+    const total1 = Math.max(1, p1Min * 60 + p1Sec);
     const total2 = Math.max(1, p2Min * 60 + p2Sec);
 
     startTime1 = total1;
     startTime2 = total2;
 
+    isEloEnabled = eloEnabledToggle.checked;
+    localStorage.setItem('chessClockEloEnabled', isEloEnabled);
+
     timeOptions.forEach(b => b.classList.remove('selected'));
     customTimeBtn.classList.add('selected');
 
-    customTimeInfo.textContent = `Wunschzeit: Unten ${formatTime(total1)} | Oben ${formatTime(total2)}`;
+    const eloStatusText = isEloEnabled ? 'Elo: An' : 'Elo: Aus';
+    customTimeInfo.textContent = `Unten ${formatTime(total1)} | Oben ${formatTime(total2)} (${eloStatusText})`;
     customTimeInfo.style.display = 'block';
 
     customTimeMenu.style.display = 'none';
@@ -251,12 +551,15 @@ document.getElementById('startGameBtn').addEventListener('click', () => {
 });
 
 document.getElementById('backToMenuFromClockBtn').addEventListener('click', () => {
+    selectedPlayer1Id = null;
+    selectedPlayer2Id = null;
+    updateSelectedPlayerButtons();
     resetGame();
     playMenu.style.display = 'none';
     mainMenu.style.display = 'flex';
 });
 
-// Einstellungen: Lautstärke
+// Einstellungen: Lautstärke, Vibration, Theme, Vollbild
 const volumeSlider = document.getElementById('volumeSlider');
 const volumeValue = document.getElementById('volumeValue');
 volumeSlider.value = Math.round(clickVolume * 100);
@@ -266,14 +569,12 @@ volumeSlider.addEventListener('input', (e) => {
     const percent = parseInt(e.target.value, 10);
     clickVolume = percent / 100;
     volumeValue.textContent = `${percent}%`;
+
     localStorage.setItem('chessClockVolume', clickVolume);
 });
-
 document.getElementById('testSoundBtn').addEventListener('click', () => {
     triggerFeedback();
 });
-
-// Einstellungen: Vibration
 const vibrateToggle = document.getElementById('vibrateToggle');
 vibrateToggle.checked = isVibrateEnabled;
 vibrateToggle.addEventListener('change', (e) => {
@@ -283,17 +584,12 @@ vibrateToggle.addEventListener('change', (e) => {
         navigator.vibrate(40);
     }
 });
-
-// Einstellungen: Theme
 const themeSelect = document.getElementById('themeSelect');
 themeSelect.value = currentTheme;
 themeSelect.addEventListener('change', (e) => {
     applyTheme(e.target.value);
 });
-
-// Einstellungen & Steuerleiste: Vollbild
 document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
 document.getElementById('quickFullscreenBtn').addEventListener('click', toggleFullscreen);
-
-// Startanzeige initialisieren
+// Initialisierung
 updateDisplay();

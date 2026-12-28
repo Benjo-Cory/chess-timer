@@ -14,6 +14,7 @@
 
 <!-- 1. Startmenü -->
 <div id="mainMenu" class="menu-overlay">
+    <button id="playersMenuBtn" class="top-right-btn">👥 Personen</button>
     <div class="menu-content main-menu-content">
         <img src="icon.png" alt="Schachuhr Logo" class="menu-logo">
         <h1>Schach</h1>
@@ -22,17 +23,44 @@
     </div>
 </div>
 
-<!-- 2. Spielzeit-Auswahl (inkl. Zahnrad für Wunschzeit) -->
+<!-- 1b. Personen-Menü (Elo-Liste & Spieler hinzufügen) -->
+<div id="playersMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2>Personen & Elo</h2>
+        <div class="add-player-box">
+            <input type="text" id="newPlayerName" placeholder="Name eingeben" maxlength="20">
+            <input type="password" id="newPlayerPass" placeholder="Passwort (optional)">
+            <button id="addPlayerBtn" class="chess-btn small-chess-btn">Hinzufügen</button>
+        </div>
+        <div id="playersList" class="players-list"></div>
+        <button id="backFromPlayersBtn" class="back-btn">Zurück</button>
+    </div>
+</div>
+
+<!-- 2. Spielzeit- & Spielerauswahl -->
 <div id="playMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content play-menu-content">
         <h2>Spielen</h2>
+
+        <!-- Spielerauswahl -->
+        <div class="player-select-group">
+            <div class="player-select-row">
+                <span>Spieler 1 (Unten):</span>
+                <button id="selectP1Btn" class="select-person-btn">Gast</button>
+            </div>
+            <div class="player-select-row">
+                <span>Spieler 2 (Oben):</span>
+                <button id="selectP2Btn" class="select-person-btn">Gast</button>
+            </div>
+        </div>
+
         <p class="menu-label">Spielzeit wählen</p>
         <div class="time-options-group">
             <button class="time-option" data-seconds="180">3 Min</button>
             <button class="time-option" data-seconds="300">5 Min</button>
             <button class="time-option selected" data-seconds="600">10 Min</button>
             <button class="time-option" data-seconds="900">15 Min</button>
-            <button id="customTimeBtn" class="time-option gear-btn" title="Eigene Wunschzeit">⚙️</button>
+            <button id="customTimeBtn" class="time-option gear-btn" title="Wunschzeit & Elo">⚙️</button>
         </div>
         <p id="customTimeInfo" class="custom-info" style="display: none;"></p>
         <button id="startGameBtn" class="chess-btn">Spiel starten</button>
@@ -40,10 +68,31 @@
     </div>
 </div>
 
-<!-- 2b. Menü für eigene Wunschzeit (beide Spieler) -->
+<!-- 2a. Modal: Person für Slot auswählen -->
+<div id="choosePersonModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 id="choosePersonTitle">Spieler wählen</h2>
+        <div id="choosePersonList" class="players-list"></div>
+        <button id="cancelChoosePersonBtn" class="back-btn">Abbrechen</button>
+    </div>
+</div>
+
+<!-- 2b. Modal: Passwort-Abfrage -->
+<div id="passwordModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 id="passwordModalTitle">Passwort eingeben</h2>
+        <p class="menu-label">Dieses Profil ist geschützt</p>
+        <input type="password" id="verifyPasswordInput" class="modal-input" placeholder="Passwort">
+        <p id="passwordErrorMsg" class="error-text" style="display: none;">Falsches Passwort!</p>
+        <button id="confirmPasswordBtn" class="chess-btn small-chess-btn">Bestätigen</button>
+        <button id="cancelPasswordBtn" class="back-btn">Abbrechen</button>
+    </div>
+</div>
+
+<!-- 2c. Menü für eigene Wunschzeit & Elo-Schalter -->
 <div id="customTimeMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content">
-        <h2>Wunschzeit</h2>
+        <h2>Zeit & Elo</h2>
         <p class="menu-label">Zeit für beide Spieler festlegen</p>
 
         <div class="custom-player-box">
@@ -60,6 +109,11 @@
                 <label><input type="number" id="p2Min" min="0" max="180" value="10"> Min</label>
                 <label><input type="number" id="p2Sec" min="0" max="59" value="0"> Sek</label>
             </div>
+        </div>
+
+        <div class="setting-item row-setting">
+            <label for="eloEnabledToggle">Elo-Wertung aktiv</label>
+            <input type="checkbox" id="eloEnabledToggle" class="toggle-checkbox" checked>
         </div>
 
         <button id="saveCustomTimeBtn" class="chess-btn">Übernehmen</button>
@@ -100,8 +154,26 @@
     </div>
 </div>
 
+<!-- 4. Ergebnis-Fenster (Gewinner / Remis) -->
+<div id="resultModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2>Partie beenden</h2>
+        <p class="menu-label">Wer hat gewonnen?</p>
+
+        <div id="resultButtonsGroup" class="result-btn-group">
+            <button id="winP1Btn" class="chess-btn result-btn">Spieler 1 gewinnt</button>
+            <button id="winP2Btn" class="chess-btn result-btn">Spieler 2 gewinnt</button>
+            <button id="drawBtn" class="secondary-btn result-btn">Remis (Unentschieden)</button>
+        </div>
+
+        <div id="eloSummaryBox" class="elo-summary-box" style="display: none;"></div>
+        <button id="closeResultBtn" class="back-btn">Abbrechen</button>
+    </div>
+</div>
+
 <!-- Oberer Spieler (auf dem Kopf) -->
 <div id="player2" class="clock rotated" onclick="switchTurn(2)">
+    <span id="label2" class="player-tag"></span>
     <span id="time2">10:00</span>
     <span id="moves2" class="move-counter">Züge: 0</span>
 </div>
@@ -111,11 +183,13 @@
     <button id="backToMenuFromClockBtn">Menü</button>
     <button id="pauseBtn" onclick="togglePause()">Pause</button>
     <button onclick="resetGame()">Reset</button>
+    <button id="openResultBtn" class="elo-result-btn" style="display: none;">Ergebnis</button>
     <button id="quickFullscreenBtn" title="Vollbild">⛶</button>
 </div>
 
 <!-- Unterer Spieler -->
 <div id="player1" class="clock" onclick="switchTurn(1)">
+    <span id="label1" class="player-tag"></span>
     <span id="time1">10:00</span>
     <span id="moves1" class="move-counter">Züge: 0</span>
 </div>
