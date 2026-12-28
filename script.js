@@ -405,6 +405,10 @@ window.deletePlayer = function(id) {
     const person = getPlayerById(id);
     if (!person) return;
 
+    if (!confirm(t('wirklichLoeschen', { name: person.name }))) {
+        return;
+    }
+
     if (person.password) {
         const entered = prompt(t('passwortLoeschen', { name: person.name }));
         if (entered !== person.password) {
