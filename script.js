@@ -19,12 +19,17 @@ let isEloEnabled = localStorage.getItem('chessClockEloEnabled') !== null
 let matchScored = false;
 
 // Einstellungen laden
+let tickVolume = localStorage.getItem('chessClockTickVolume') !== null
+    ? parseFloat(localStorage.getItem('chessClockTickVolume'))
+    : 0.5;
 let clickVolume = localStorage.getItem('chessClockVolume') !== null
     ? parseFloat(localStorage.getItem('chessClockVolume'))
     : 0.5;
+
 let isVibrateEnabled = localStorage.getItem('chessClockVibrate') !== null
     ? localStorage.getItem('chessClockVibrate') === 'true'
     : true;
+
 let currentTheme = localStorage.getItem('chessClockTheme') || 'chess';
 
 let isTickEnabled = localStorage.getItem('chessClockTickSound') !== null
@@ -78,7 +83,7 @@ function triggerFeedback() {
 }
 
 function playTickSound() {
-    if (!isTickEnabled || clickVolume <= 0) return;
+    if (tickVolume <= 0) return;
     if (audioCtx.state === 'suspended') {
         audioCtx.resume();
     }
@@ -89,9 +94,8 @@ function playTickSound() {
     osc.frequency.setValueAtTime(950, audioCtx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.015);
 
-    // Deutlich dezenter als der Umschalt-Klick
-    const tickGain = clickVolume * 0.15;
-    gain.gain.setValueAtTime(tickGain, audioCtx.currentTime);
+    const actualTickGain = tickVolume * 0.25;
+    gain.gain.setValueAtTime(actualTickGain, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.015);
 
     osc.connect(gain);
@@ -616,13 +620,25 @@ vibrateToggle.addEventListener('change', (e) => {
     }
 });
 
-const tickSoundToggle = document.getElementById('tickSoundToggle');
-if (tickSoundToggle) {
-    tickSoundToggle.checked = isTickEnabled;
-    tickSoundToggle.addEventListener('change', (e) => {
-        isTickEnabled = e.target.checked;
-        localStorage.setItem('chessClockTickSound', isTickEnabled);
-        if (isTickEnabled) playTickSound();
+const tickVolumeSlider = document.getElementById('tickVolumeSlider');
+const tickVolumeValue = document.getElementById('tickVolumeValue');
+if (tickVolumeSlider && tickVolumeValue) {
+    const initialTickPercent = Math.round(tickVolume * 100);
+    tickVolumeSlider.value = initialTickPercent;
+    tickVolumeValue.textContent = `${initialTickPercent}%`;
+
+    tickVolumeSlider.addEventListener('input', (e) => {
+        const percent = parseInt(e.target.value, 10);
+        tickVolume = percent / 100;
+        tickVolumeValue.textContent = `${percent}%`;
+        localStorage.setItem('chessClockTickVolume', tickVolume);
+    });
+}
+
+const testTickBtn = document.getElementById('testTickBtn');
+if (testTickBtn) {
+    testTickBtn.addEventListener('click', () => {
+        playTickSound();
     });
 }
 

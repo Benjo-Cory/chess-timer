@@ -137,10 +137,12 @@
             <input type="checkbox" id="vibrateToggle" class="toggle-checkbox" checked>
         </div>
 
-        <div class="setting-item row-setting">
-            <label for="tickSoundToggle">Sekunden-Tick-Ton</label>
-            <input type="checkbox" id="tickSoundToggle" class="toggle-checkbox" checked>
+        <div class="setting-item">
+            <label for="tickVolumeSlider">Tick-Lautstärke: <span id="tickVolumeValue">50%</span></label>
+            <input type="range" id="tickVolumeSlider" min="0" max="100" value="50">
+            <button id="testTickBtn" class="small-btn">Tick testen</button>
         </div>
+
 
         <div class="setting-item">
             <label for="themeSelect">Farb-Theme</label>
