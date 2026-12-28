@@ -260,6 +260,7 @@ const playersMenu = document.getElementById('playersMenu');
 const playerStatsModal = document.getElementById('playerStatsModal');
 const historyMenu = document.getElementById('historyMenu');
 const addPlayerModal = document.getElementById('addPlayerModal');
+const deleteConfirmModal = document.getElementById('deleteConfirmModal');
 const playMenu = document.getElementById('playMenu');
 const customTimeMenu = document.getElementById('customTimeMenu');
 const settingsMenu = document.getElementById('settingsMenu');
@@ -401,13 +402,20 @@ function renderMatchHistory() {
     });
 }
 
+let pendingDeleteId = null;
+
 window.deletePlayer = function(id) {
     const person = getPlayerById(id);
     if (!person) return;
 
-    if (!confirm(t('wirklichLoeschen', { name: person.name }))) {
-        return;
-    }
+    pendingDeleteId = id;
+    document.getElementById('deleteConfirmText').textContent = t('wirklichLoeschen', { name: person.name });
+    deleteConfirmModal.style.display = 'flex';
+};
+
+function performDeletePlayer(id) {
+    const person = getPlayerById(id);
+    if (!person) return;
 
     if (person.password) {
         const entered = prompt(t('passwortLoeschen', { name: person.name }));
@@ -423,7 +431,19 @@ window.deletePlayer = function(id) {
     savePlayers();
     renderPlayersList();
     updateSelectedPlayerButtons();
-};
+}
+
+document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+    const id = pendingDeleteId;
+    pendingDeleteId = null;
+    deleteConfirmModal.style.display = 'none';
+    if (id) performDeletePlayer(id);
+});
+
+document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+    pendingDeleteId = null;
+    deleteConfirmModal.style.display = 'none';
+});
 
 document.getElementById('statsMenuBtn').addEventListener('click', () => {
     renderPlayersList();

@@ -135,6 +135,41 @@ button:active {
     overflow-y: auto;
 }
 
+.confirm-overlay {
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 1100;
+}
+
+.confirm-dialog {
+    max-width: 320px;
+    background: var(--bg-clock-inactive);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.confirm-text {
+    font-size: 17px;
+    line-height: 1.4;
+    margin-bottom: 16px;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.confirm-actions button {
+    margin: 0;
+}
+
+.confirm-delete-btn {
+    background-color: #e53935;
+    box-shadow: 0 4px 0 #8e1f1f;
+    padding: 11px 22px;
+}
+
 .top-right-btn {
     position: absolute;
     top: 16px;

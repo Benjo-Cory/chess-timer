@@ -63,6 +63,7 @@ const translations = {
     hinzufuegen: "Hinzufügen",
     keinePersonen: "Noch keine Personen hinzugefügt.",
     wirklichLoeschen: "Möchtest du {name} wirklich löschen?",
+    loeschen: "Löschen",
     passwortLoeschen: "Passwort für {name} eingeben, um das Profil zu löschen:",
     passwortFuer: "Passwort für {name}",
     einstellungenHeader: "Einstellungen",
@@ -164,6 +165,7 @@ const translations = {
     hinzufuegen: "Add",
     keinePersonen: "No players added yet.",
     wirklichLoeschen: "Do you really want to delete {name}?",
+    loeschen: "Delete",
     passwortLoeschen: "Enter password for {name} to delete the profile:",
     passwortFuer: "Password for {name}",
     einstellungenHeader: "Settings",
@@ -279,6 +281,13 @@ function applyLanguage() {
     if (winP1Btn && p1) winP1Btn.textContent = t('p1Gewinnt', { name: p1.name });
     if (winP2Btn && p2) winP2Btn.textContent = t('p2Gewinnt', { name: p2.name });
     updateSelectedPlayerButtons && updateSelectedPlayerButtons();
+    if (typeof pendingDeleteId !== 'undefined' && pendingDeleteId && typeof getPlayerById === 'function') {
+      const pendingPerson = getPlayerById(pendingDeleteId);
+      const deleteConfirmText = document.getElementById('deleteConfirmText');
+      if (pendingPerson && deleteConfirmText) {
+        deleteConfirmText.textContent = t('wirklichLoeschen', { name: pendingPerson.name });
+      }
+    }
     if (typeof renderPlayersList === 'function') renderPlayersList();
     if (typeof renderMatchHistory === 'function') renderMatchHistory();
     if (typeof renderPlayerStats === 'function' && typeof currentProfilePlayerId !== 'undefined' && currentProfilePlayerId) {
