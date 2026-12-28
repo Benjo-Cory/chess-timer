@@ -9,7 +9,6 @@
     <meta name="theme-color" content="#1e1e1e">
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="icon" type="image/png" href="icon.png">
-
 </head>
 <body>
 
@@ -23,7 +22,7 @@
     </div>
 </div>
 
-<!-- 2. Spielzeit-Auswahl -->
+<!-- 2. Spielzeit-Auswahl (inkl. Zahnrad für Wunschzeit) -->
 <div id="playMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content play-menu-content">
         <h2>Spielen</h2>
@@ -33,10 +32,38 @@
             <button class="time-option" data-seconds="300">5 Min</button>
             <button class="time-option selected" data-seconds="600">10 Min</button>
             <button class="time-option" data-seconds="900">15 Min</button>
+            <button id="customTimeBtn" class="time-option gear-btn" title="Eigene Wunschzeit">⚙️</button>
         </div>
-        <br>
+        <p id="customTimeInfo" class="custom-info" style="display: none;"></p>
         <button id="startGameBtn" class="chess-btn">Spiel starten</button>
         <button id="backToMainBtn" class="back-btn">Zurück</button>
+    </div>
+</div>
+
+<!-- 2b. Menü für eigene Wunschzeit (beide Spieler) -->
+<div id="customTimeMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2>Wunschzeit</h2>
+        <p class="menu-label">Zeit für beide Spieler festlegen</p>
+
+        <div class="custom-player-box">
+            <h3>Spieler 1 (Unten)</h3>
+            <div class="time-inputs">
+                <label><input type="number" id="p1Min" min="0" max="180" value="10"> Min</label>
+                <label><input type="number" id="p1Sec" min="0" max="59" value="0"> Sek</label>
+            </div>
+        </div>
+
+        <div class="custom-player-box">
+            <h3>Spieler 2 (Oben)</h3>
+            <div class="time-inputs">
+                <label><input type="number" id="p2Min" min="0" max="180" value="10"> Min</label>
+                <label><input type="number" id="p2Sec" min="0" max="59" value="0"> Sek</label>
+            </div>
+        </div>
+
+        <button id="saveCustomTimeBtn" class="chess-btn">Übernehmen</button>
+        <button id="backFromCustomBtn" class="back-btn">Abbrechen</button>
     </div>
 </div>
 
@@ -44,11 +71,31 @@
 <div id="settingsMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content settings-menu-content">
         <h2>Einstellungen</h2>
+
         <div class="setting-item">
             <label for="volumeSlider">Klick-Lautstärke: <span id="volumeValue">50%</span></label>
             <input type="range" id="volumeSlider" min="0" max="100" value="50">
+            <button id="testSoundBtn" class="small-btn">Ton testen</button>
         </div>
-        <button id="testSoundBtn" class="secondary-btn">Ton testen</button>
+
+        <div class="setting-item row-setting">
+            <label for="vibrateToggle">Vibrations-Feedback</label>
+            <input type="checkbox" id="vibrateToggle" class="toggle-checkbox" checked>
+        </div>
+
+        <div class="setting-item">
+            <label for="themeSelect">Farb-Theme</label>
+            <select id="themeSelect" class="theme-select">
+                <option value="chess">Chess.com Grün (Standard)</option>
+                <option value="wood">Klassisch Holz</option>
+                <option value="amoled">AMOLED Schwarz & Blau</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <button id="fullscreenBtn" class="secondary-btn">Vollbild umschalten</button>
+        </div>
+
         <button id="backFromSettingsBtn" class="back-btn">Zurück</button>
     </div>
 </div>
@@ -64,6 +111,7 @@
     <button id="backToMenuFromClockBtn">Menü</button>
     <button id="pauseBtn" onclick="togglePause()">Pause</button>
     <button onclick="resetGame()">Reset</button>
+    <button id="quickFullscreenBtn" title="Vollbild">⛶</button>
 </div>
 
 <!-- Unterer Spieler -->
