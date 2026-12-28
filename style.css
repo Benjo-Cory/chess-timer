@@ -146,6 +146,53 @@ button:active {
     border-radius: 8px;
 }
 
+.top-left-buttons {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+}
+
+.top-menu-btn {
+    background-color: var(--btn-secondary);
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: bold;
+    border-radius: 8px;
+    min-width: 110px;
+}
+
+.profile-stats-box {
+    background: var(--bg-clock-inactive);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: left;
+    margin-top: 8px;
+}
+
+.stats-heading {
+    margin-top: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    opacity: 0.9;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
 .menu-content {
     color: #fff;
     text-align: center;
@@ -252,6 +299,11 @@ button:active {
     margin-bottom: 8px;
 }
 
+/* Längere Liste im Statistik-Menü */
+#playersList {
+    max-height: 60vh;
+}
+
 .player-card {
     background: var(--bg-clock-inactive);
     padding: 10px 14px;
@@ -260,6 +312,7 @@ button:active {
     justify-content: space-between;
     align-items: center;
     text-align: left;
+    cursor: pointer;
 }
 
 .player-card-btn {
@@ -442,4 +495,49 @@ input[type="range"] {
     font-size: 14px;
     margin-top: 8px;
     font-weight: bold;
+}
+
+/* Tabs im Personen-Menü */
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.tab-btn {
+    flex: 1;
+    background: var(--btn-secondary);
+    padding: 10px 12px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.tab-btn.active {
+    background: var(--accent-color);
+}
+
+/* Spieler-Statistiken (S/U/N) */
+.player-stats {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    opacity: 0.75;
+    margin-top: 2px;
+}
+
+/* Partie-Historie */
+.history-item {
+    background: var(--bg-clock-inactive);
+    padding: 10px 14px;
+    border-radius: 8px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 15px;
+}
+
+.history-date {
+    font-size: 12px;
+    opacity: 0.6;
 }

@@ -11,6 +11,13 @@ let wakeLock = null;
 
 // Elo & Spieler-Variablen
 let players = JSON.parse(localStorage.getItem('chessClockPlayers')) || [];
+players = players.map(p => ({
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    ...p
+}));
+let matchHistory = JSON.parse(localStorage.getItem('chessClockMatchHistory')) || [];
 let selectedPlayer1Id = null;
 let selectedPlayer2Id = null;
 let isEloEnabled = localStorage.getItem('chessClockEloEnabled') !== null
@@ -49,8 +56,24 @@ function savePlayers() {
     localStorage.setItem('chessClockPlayers', JSON.stringify(players));
 }
 
+function saveMatchHistory() {
+    localStorage.setItem('chessClockMatchHistory', JSON.stringify(matchHistory));
+}
+
 function getPlayerById(id) {
     return players.find(p => p.id === id) || null;
+}
+
+function formatPlayerStats(p) {
+    return t('statsShort', {
+        wins: p.wins || 0,
+        draws: p.draws || 0,
+        losses: p.losses || 0
+    });
+}
+
+function formatSigned(n) {
+    return n >= 0 ? `+${n}` : `${n}`;
 }
 
 // Klick-Ton & Vibration
@@ -148,7 +171,7 @@ function updateDisplay() {
     document.getElementById('label2').textContent = p2Obj ? `${p2Obj.name} (${p2Obj.elo})` : '';
 
     const openResultBtn = document.getElementById('openResultBtn');
-    openResultBtn.style.display = isRatedMatch() ? 'inline-block' : 'none';
+    openResultBtn.style.display = 'inline-block';
 
     const p1 = document.getElementById('player1');
     const p2 = document.getElementById('player2');
@@ -182,7 +205,7 @@ function startTimer() {
 
 function handleTimeout(loserSlot) {
     stopGame();
-    if (isRatedMatch() && !matchScored) {
+    if (!matchScored) {
         openResultModal();
     }
 }
@@ -234,36 +257,147 @@ function resetGame() {
 // Personen-Menü & Passwort-Logik
 const mainMenu = document.getElementById('mainMenu');
 const playersMenu = document.getElementById('playersMenu');
+const playerStatsModal = document.getElementById('playerStatsModal');
+const historyMenu = document.getElementById('historyMenu');
+const addPlayerModal = document.getElementById('addPlayerModal');
 const playMenu = document.getElementById('playMenu');
 const customTimeMenu = document.getElementById('customTimeMenu');
 const settingsMenu = document.getElementById('settingsMenu');
 const choosePersonModal = document.getElementById('choosePersonModal');
 const passwordModal = document.getElementById('passwordModal');
 const resultModal = document.getElementById('resultModal');
+let currentProfilePlayerId = null;
+let statsReturnMenu = 'playersMenu';
 
 function renderPlayersList() {
-    const list = document.getElementById('playersList');
+    const containers = [
+        { id: 'playersList', returnMenu: 'playersMenu' },
+        { id: 'addPlayersList', returnMenu: 'addPlayerModal' }
+    ];
+
+    containers.forEach(({ id, returnMenu }) => {
+        const list = document.getElementById(id);
+        if (!list) return;
+        list.innerHTML = '';
+
+        if (players.length === 0) {
+            list.innerHTML = `<p class="menu-label">${t('keinePersonen')}</p>`;
+            return;
+        }
+
+        const sorted = [...players].sort((a, b) => b.elo - a.elo);
+
+        sorted.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'player-card';
+            const lockIcon = p.password ? '🔒 ' : '';
+            card.innerHTML = `
+                <div>
+                    <strong>${lockIcon}${p.name}</strong>
+                    <span class="player-stats">${formatPlayerStats(p)}</span>
+                </div>
+                <div>
+                    <span class="player-elo-badge">${p.elo} Elo</span>
+                    ${returnMenu === 'addPlayerModal' ? '<button class="delete-player-btn">✕</button>' : ''}
+                </div>
+            `;
+            card.addEventListener('click', () => openPlayerStats(p.id, returnMenu));
+            const deleteBtn = card.querySelector('.delete-player-btn');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deletePlayer(p.id);
+                });
+            }
+            list.appendChild(card);
+        });
+    });
+}
+
+function openPlayerStats(playerId, returnMenu = 'playersMenu') {
+    currentProfilePlayerId = playerId;
+    statsReturnMenu = returnMenu;
+    renderPlayerStats();
+    if (returnMenu === 'addPlayerModal') {
+        addPlayerModal.style.display = 'none';
+    } else {
+        playersMenu.style.display = 'none';
+    }
+    playerStatsModal.style.display = 'flex';
+}
+
+function renderPlayerStats() {
+    const p = getPlayerById(currentProfilePlayerId);
+    if (!p) return;
+
+    document.getElementById('playerStatsName').textContent = p.name;
+    const wins = p.wins || 0;
+    const draws = p.draws || 0;
+    const losses = p.losses || 0;
+    const total = wins + draws + losses;
+    const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+    const box = document.getElementById('playerStatsBox');
+    box.innerHTML = `
+        <div class="stat-row"><span>${t('eloLabel')}</span><strong>${p.elo}</strong></div>
+        <div class="stat-row"><span>${t('siege')}</span><strong>${wins}</strong></div>
+        <div class="stat-row"><span>${t('remisLabel')}</span><strong>${draws}</strong></div>
+        <div class="stat-row"><span>${t('niederlagen')}</span><strong>${losses}</strong></div>
+        <div class="stat-row"><span>${t('partienGesamt')}</span><strong>${total}</strong></div>
+        <div class="stat-row"><span>${t('siegquote')}</span><strong>${winRate}%</strong></div>
+    `;
+}
+
+function renderMatchHistory() {
+    const list = document.getElementById('matchHistoryList');
+    if (!list) return;
     list.innerHTML = '';
 
-    if (players.length === 0) {
-        list.innerHTML = `<p class="menu-label">${t('keinePersonen')}</p>`;
+    if (matchHistory.length === 0) {
+        list.innerHTML = `<p class="menu-label">${t('noHistory')}</p>`;
         return;
     }
 
-    const sorted = [...players].sort((a, b) => b.elo - a.elo);
+    matchHistory.forEach(entry => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
 
-    sorted.forEach(p => {
-        const card = document.createElement('div');
-        card.className = 'player-card';
-        const lockIcon = p.password ? '🔒 ' : '';
-        card.innerHTML = `
-            <div><strong>${lockIcon}${p.name}</strong></div>
-            <div>
-                <span class="player-elo-badge">${p.elo} Elo</span>
-                <button class="delete-player-btn" onclick="deletePlayer('${p.id}')">✕</button>
-            </div>
-        `;
-        list.appendChild(card);
+        const scoreText = entry.scoreP1 === 1 ? '1:0' : entry.scoreP1 === 0 ? '0:1' : '½:½';
+        const mainLine = document.createElement('div');
+        if (entry.rated === false) {
+            mainLine.textContent = t('historyEntryUnrated', {
+                p1: entry.p1Name,
+                p2: entry.p2Name,
+                score: scoreText
+            });
+        } else {
+            let eloText;
+            if (entry.scoreP1 === 1) {
+                eloText = formatSigned(entry.diff1);
+            } else if (entry.scoreP1 === 0) {
+                eloText = formatSigned(entry.diff2);
+            } else {
+                eloText = `${formatSigned(entry.diff1)} / ${formatSigned(entry.diff2)}`;
+            }
+            mainLine.textContent = t('historyEntry', {
+                p1: entry.p1Name,
+                p2: entry.p2Name,
+                score: scoreText,
+                elo: eloText
+            });
+        }
+        item.appendChild(mainLine);
+
+        const dateLine = document.createElement('div');
+        dateLine.className = 'history-date';
+        const date = new Date(entry.date);
+        if (!isNaN(date)) {
+            const lang = getEffectiveLanguage() === 'de' ? 'de-DE' : 'en-US';
+            dateLine.textContent = date.toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' });
+        }
+        item.appendChild(dateLine);
+
+        list.appendChild(item);
     });
 }
 
@@ -287,14 +421,46 @@ window.deletePlayer = function(id) {
     updateSelectedPlayerButtons();
 };
 
-document.getElementById('playersMenuBtn').addEventListener('click', () => {
+document.getElementById('statsMenuBtn').addEventListener('click', () => {
     renderPlayersList();
     mainMenu.style.display = 'none';
     playersMenu.style.display = 'flex';
 });
 
+document.getElementById('personsMenuBtn').addEventListener('click', () => {
+    renderPlayersList();
+    mainMenu.style.display = 'none';
+    addPlayerModal.style.display = 'flex';
+});
+
+document.getElementById('backFromAddPlayerBtn').addEventListener('click', () => {
+    addPlayerModal.style.display = 'none';
+    mainMenu.style.display = 'flex';
+});
+
+document.getElementById('historyMenuBtn').addEventListener('click', () => {
+    renderMatchHistory();
+    mainMenu.style.display = 'none';
+    historyMenu.style.display = 'flex';
+});
+
 document.getElementById('backFromPlayersBtn').addEventListener('click', () => {
     playersMenu.style.display = 'none';
+    mainMenu.style.display = 'flex';
+});
+
+document.getElementById('backFromStatsBtn').addEventListener('click', () => {
+    playerStatsModal.style.display = 'none';
+    renderPlayersList();
+    if (statsReturnMenu === 'addPlayerModal') {
+        addPlayerModal.style.display = 'flex';
+    } else {
+        playersMenu.style.display = 'flex';
+    }
+});
+
+document.getElementById('backFromHistoryBtn').addEventListener('click', () => {
+    historyMenu.style.display = 'none';
     mainMenu.style.display = 'flex';
 });
 
@@ -318,7 +484,10 @@ document.getElementById('addPlayerBtn').addEventListener('click', () => {
         id: Date.now().toString(),
         name: name,
         password: password,
-        elo: 300
+        elo: 300,
+        wins: 0,
+        losses: 0,
+        draws: 0
     });
 
     savePlayers();
@@ -334,8 +503,8 @@ function updateSelectedPlayerButtons() {
     const p1 = getPlayerById(selectedPlayer1Id);
     const p2 = getPlayerById(selectedPlayer2Id);
 
-    document.getElementById('selectP1Btn').textContent = p1 ? `${p1.name} (${p1.elo})` : 'Gast';
-    document.getElementById('selectP2Btn').textContent = p2 ? `${p2.name} (${p2.elo})` : 'Gast';
+    document.getElementById('selectP1Btn').textContent = p1 ? `${p1.name} (${p1.elo})` : t('gast');
+    document.getElementById('selectP2Btn').textContent = p2 ? `${p2.name} (${p2.elo})` : t('gast');
 }
 
 function openChoosePersonModal(slot) {
@@ -366,7 +535,7 @@ function openChoosePersonModal(slot) {
         const btn = document.createElement('button');
         btn.className = 'player-card-btn';
         const lockIcon = p.password ? '🔒 ' : '';
-        btn.innerHTML = `<span>${lockIcon}${p.name}</span><span class="player-elo-badge">${p.elo}</span>`;
+        btn.innerHTML = `<span>${lockIcon}${p.name}<span class="player-stats">${formatPlayerStats(p)}</span></span><span class="player-elo-badge">${p.elo}</span>`;
         btn.onclick = () => {
             if (p.password) {
                 pendingPlayerChoice = p;
@@ -429,17 +598,17 @@ function calculateNewElo(ratingA, ratingB, scoreA) {
 }
 
 function openResultModal() {
-    if (!isRatedMatch()) return;
-
     if (activePlayer && !isPaused) {
         togglePause();
     }
 
     const p1 = getPlayerById(selectedPlayer1Id);
     const p2 = getPlayerById(selectedPlayer2Id);
+    const name1 = p1 ? p1.name : t('gastUnten');
+    const name2 = p2 ? p2.name : t('gastOben');
 
-    document.getElementById('winP1Btn').textContent = t('p1Gewinnt', { name: p1.name });
-    document.getElementById('winP2Btn').textContent = t('p2Gewinnt', { name: p2.name });
+    document.getElementById('winP1Btn').textContent = t('p1Gewinnt', { name: name1 });
+    document.getElementById('winP2Btn').textContent = t('p2Gewinnt', { name: name2 });
 
     document.getElementById('resultButtonsGroup').style.display = matchScored ? 'none' : 'flex';
     if (!matchScored) {
@@ -455,29 +624,65 @@ function processMatchResult(scoreP1) {
 
     const p1 = getPlayerById(selectedPlayer1Id);
     const p2 = getPlayerById(selectedPlayer2Id);
-    if (!p1 || !p2) return;
+    const rated = isRatedMatch() && p1 && p2;
 
-    const scoreP2 = 1 - scoreP1;
-    const oldElo1 = p1.elo;
-    const oldElo2 = p2.elo;
+    const oldElo1 = p1 ? p1.elo : null;
+    const oldElo2 = p2 ? p2.elo : null;
+    let diff1 = 0;
+    let diff2 = 0;
 
-    p1.elo = calculateNewElo(oldElo1, oldElo2, scoreP1);
-    p2.elo = calculateNewElo(oldElo2, oldElo1, scoreP2);
+    if (rated) {
+        const scoreP2 = 1 - scoreP1;
+        p1.elo = calculateNewElo(oldElo1, oldElo2, scoreP1);
+        p2.elo = calculateNewElo(oldElo2, oldElo1, scoreP2);
+        diff1 = p1.elo - oldElo1;
+        diff2 = p2.elo - oldElo2;
+    }
 
-    const diff1 = p1.elo - oldElo1;
-    const diff2 = p2.elo - oldElo2;
+    if (p1) {
+        if (scoreP1 === 1) p1.wins = (p1.wins || 0) + 1;
+        else if (scoreP1 === 0) p1.losses = (p1.losses || 0) + 1;
+        else p1.draws = (p1.draws || 0) + 1;
+    }
+    if (p2) {
+        if (scoreP1 === 1) p2.losses = (p2.losses || 0) + 1;
+        else if (scoreP1 === 0) p2.wins = (p2.wins || 0) + 1;
+        else p2.draws = (p2.draws || 0) + 1;
+    }
 
+    const name1 = p1 ? p1.name : t('gastUnten');
+    const name2 = p2 ? p2.name : t('gastOben');
+
+    matchHistory.unshift({
+        id: Date.now().toString(),
+        date: new Date().toISOString(),
+        p1Name: name1,
+        p2Name: name2,
+        scoreP1,
+        diff1,
+        diff2,
+        rated: Boolean(rated)
+    });
+    saveMatchHistory();
     savePlayers();
     matchScored = true;
     stopGame();
     updateDisplay();
     updateSelectedPlayerButtons();
+    renderPlayersList();
+    renderMatchHistory();
+    if (currentProfilePlayerId) {
+        renderPlayerStats();
+    }
 
-    const formatDiff = (d) => (d >= 0 ? `+${d}` : `${d}`);
     const summaryBox = document.getElementById('eloSummaryBox');
-    summaryBox.innerHTML = `<strong>${t('neueElo')}</strong><br><br>
-        ${p1.name}: ${oldElo1} → <strong>${p1.elo}</strong> (${formatDiff(diff1)})<br>
-        ${p2.name}: ${oldElo2} → <strong>${p2.elo}</strong> (${formatDiff(diff2)})`;
+    if (rated) {
+        summaryBox.innerHTML = `<strong>${t('neueElo')}</strong><br><br>
+            ${p1.name}: ${oldElo1} → <strong>${p1.elo}</strong> (${formatSigned(diff1)})<br>
+            ${p2.name}: ${oldElo2} → <strong>${p2.elo}</strong> (${formatSigned(diff2)})`;
+    } else {
+        summaryBox.innerHTML = `<strong>${t('matchSaved')}</strong>`;
+    }
 
     document.getElementById('resultButtonsGroup').style.display = 'none';
     summaryBox.style.display = 'block';

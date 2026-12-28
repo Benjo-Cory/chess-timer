@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chess-timer-v6';
+const CACHE_NAME = 'chess-timer-v9';
 const FILES_TO_CACHE = [
     './',
     './index.html',

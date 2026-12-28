@@ -15,7 +15,11 @@
 
 <!-- 1. Startmenü -->
 <div id="mainMenu" class="menu-overlay">
-    <button id="playersMenuBtn" class="top-right-btn" data-i18n="personen">👥 Personen</button>
+    <div class="top-left-buttons">
+        <button id="statsMenuBtn" class="top-menu-btn" data-i18n="statistik">Statistik</button>
+        <button id="historyMenuBtn" class="top-menu-btn" data-i18n="historie">Historie</button>
+    </div>
+    <button id="personsMenuBtn" class="top-right-btn" data-i18n="personen">👥 Personen</button>
     <div class="menu-content main-menu-content">
         <img src="icon.png" alt="Schachuhr Logo" class="menu-logo">
         <h1 data-i18n="appTitle">Schach</h1>
@@ -24,17 +28,45 @@
     </div>
 </div>
 
-<!-- 1b. Personen-Menü (Elo-Liste & Spieler hinzufügen) -->
+<!-- 1b. Statistik-Menü (Liste der gespeicherten Spieler) -->
 <div id="playersMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content">
-        <h2 data-i18n="personenElo">Personen & Elo</h2>
+        <h2 data-i18n="statistik">Statistik</h2>
+        <div id="playersList" class="players-list"></div>
+        <button id="backFromPlayersBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1b2. Personen hinzufügen (rechts oben im Hauptmenü) -->
+<div id="addPlayerModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 data-i18n="personenHinzufuegen">Personen hinzufügen</h2>
         <div class="add-player-box">
             <input type="text" id="newPlayerName" placeholder="Name eingeben" maxlength="20" data-i18n-placeholder="nameEingeben">
             <input type="password" id="newPlayerPass" placeholder="Passwort (optional)" data-i18n-placeholder="passwortOptional">
             <button id="addPlayerBtn" class="chess-btn small-chess-btn" data-i18n="hinzufuegen">Hinzufügen</button>
         </div>
-        <div id="playersList" class="players-list"></div>
-        <button id="backFromPlayersBtn" class="back-btn" data-i18n="abbrechen">Zurück</button>
+        <div id="addPlayersList" class="players-list"></div>
+        <button id="backFromAddPlayerBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1c. Spieler-Statistik-Modal -->
+<div id="playerStatsModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 id="playerStatsName">Profil</h2>
+        <h3 class="stats-heading" data-i18n="statistik">Statistik</h3>
+        <div id="playerStatsBox" class="profile-stats-box"></div>
+        <button id="backFromStatsBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1d. Historie-Menü (alle gespielten Partien) -->
+<div id="historyMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 data-i18n="historie">Historie</h2>
+        <div id="matchHistoryList" class="players-list"></div>
+        <button id="backFromHistoryBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
 
@@ -65,7 +97,7 @@
         </div>
         <p id="customTimeInfo" class="custom-info" style="display: none;"></p>
         <button id="startGameBtn" class="chess-btn" data-i18n="spielStarten">Spiel starten</button>
-        <button id="backToMainBtn" class="back-btn" data-i18n="abbrechen">Zurück</button>
+        <button id="backToMainBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
 
@@ -166,7 +198,7 @@
             <button id="fullscreenBtn" class="secondary-btn" data-i18n="vollbildUmschalten">Vollbild umschalten</button>
         </div>
 
-        <button id="backFromSettingsBtn" class="back-btn" data-i18n="abbrechen">Zurück</button>
+        <button id="backFromSettingsBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
 
