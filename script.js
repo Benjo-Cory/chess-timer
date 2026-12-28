@@ -108,7 +108,7 @@ function playTickSound() {
 function toggleFullscreen() {
     if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {
-            alert('Vollbild wird von diesem Browser nicht unterstützt.');
+            alert(t('vollbildNichtUnterstützt'));
         });
     } else if (document.exitFullscreen) {
         document.exitFullscreen();
@@ -138,8 +138,8 @@ function isRatedMatch() {
 function updateDisplay() {
     document.getElementById('time1').textContent = formatTime(time1);
     document.getElementById('time2').textContent = formatTime(time2);
-    document.getElementById('moves1').textContent = `Züge: ${moves1}`;
-    document.getElementById('moves2').textContent = `Züge: ${moves2}`;
+    document.getElementById('moves1').textContent = t('zug', { count: moves1 });
+    document.getElementById('moves2').textContent = t('zug', { count: moves2 });
 
     const p1Obj = getPlayerById(selectedPlayer1Id);
     const p2Obj = getPlayerById(selectedPlayer2Id);
@@ -207,7 +207,7 @@ function switchTurn(clickedPlayer) {
 function togglePause() {
     if (!activePlayer || time1 === 0 || time2 === 0) return;
     isPaused = !isPaused;
-    document.getElementById('pauseBtn').textContent = isPaused ? 'Weiter' : 'Pause';
+    document.getElementById('pauseBtn').textContent = isPaused ? t('weiter') : t('pause');
     updateDisplay();
 }
 
@@ -220,7 +220,7 @@ function resetGame() {
     stopGame();
     isPaused = false;
     matchScored = false;
-    document.getElementById('pauseBtn').textContent = 'Pause';
+    document.getElementById('pauseBtn').textContent = t('pause');
     time1 = startTime1;
     time2 = startTime2;
     moves1 = 0;
@@ -246,7 +246,7 @@ function renderPlayersList() {
     list.innerHTML = '';
 
     if (players.length === 0) {
-        list.innerHTML = '<p class="menu-label">Noch keine Personen hinzugefügt.</p>';
+        list.innerHTML = `<p class="menu-label">${t('keinePersonen')}</p>`;
         return;
     }
 
@@ -272,9 +272,9 @@ window.deletePlayer = function(id) {
     if (!person) return;
 
     if (person.password) {
-        const entered = prompt(`Passwort für ${person.name} eingeben, um das Profil zu löschen:`);
+        const entered = prompt(t('passwortLoeschen', { name: person.name }));
         if (entered !== person.password) {
-            alert('Falsches Passwort!');
+            alert(t('falschesPasswort'));
             return;
         }
     }
@@ -305,12 +305,12 @@ document.getElementById('addPlayerBtn').addEventListener('click', () => {
     const password = passInput.value;
 
     if (!name) {
-        alert('Bitte gib einen Namen ein.');
+        alert(t('bitteName'));
         return;
     }
 
     if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-        alert('Dieser Name existiert bereits.');
+        alert(t('nameExistiert'));
         return;
     }
 
@@ -341,14 +341,14 @@ function updateSelectedPlayerButtons() {
 function openChoosePersonModal(slot) {
     choosingForSlot = slot;
     document.getElementById('choosePersonTitle').textContent =
-        slot === 1 ? 'Spieler 1 (Unten) wählen' : 'Spieler 2 (Oben) wählen';
+        slot === 1 ? t('spieler1Wahlen') : t('spieler2Wahlen');
 
     const list = document.getElementById('choosePersonList');
     list.innerHTML = '';
 
     const guestBtn = document.createElement('button');
     guestBtn.className = 'player-card-btn';
-    guestBtn.innerHTML = `<span>Gast (Ohne Elo)</span><span>-</span>`;
+    guestBtn.innerHTML = `<span>${t('gastOhneElo')}</span><span>-</span>`;
     guestBtn.onclick = () => {
         if (choosingForSlot === 1) selectedPlayer1Id = null;
         else selectedPlayer2Id = null;
@@ -370,7 +370,7 @@ function openChoosePersonModal(slot) {
         btn.onclick = () => {
             if (p.password) {
                 pendingPlayerChoice = p;
-                document.getElementById('passwordModalTitle').textContent = `Passwort für ${p.name}`;
+                document.getElementById('passwordModalTitle').textContent = t('passwortFuer', { name: p.name });
                 document.getElementById('verifyPasswordInput').value = '';
                 document.getElementById('passwordErrorMsg').style.display = 'none';
                 choosePersonModal.style.display = 'none';
@@ -438,13 +438,13 @@ function openResultModal() {
     const p1 = getPlayerById(selectedPlayer1Id);
     const p2 = getPlayerById(selectedPlayer2Id);
 
-    document.getElementById('winP1Btn').textContent = `${p1.name} gewinnt`;
-    document.getElementById('winP2Btn').textContent = `${p2.name} gewinnt`;
+    document.getElementById('winP1Btn').textContent = t('p1Gewinnt', { name: p1.name });
+    document.getElementById('winP2Btn').textContent = t('p2Gewinnt', { name: p2.name });
 
     document.getElementById('resultButtonsGroup').style.display = matchScored ? 'none' : 'flex';
     if (!matchScored) {
         document.getElementById('eloSummaryBox').style.display = 'none';
-        document.getElementById('closeResultBtn').textContent = 'Abbrechen';
+        document.getElementById('closeResultBtn').textContent = t('abbrechen');
     }
 
     resultModal.style.display = 'flex';
@@ -475,13 +475,13 @@ function processMatchResult(scoreP1) {
 
     const formatDiff = (d) => (d >= 0 ? `+${d}` : `${d}`);
     const summaryBox = document.getElementById('eloSummaryBox');
-    summaryBox.innerHTML = `<strong>Neue Elo-Wertung:</strong><br><br>
+    summaryBox.innerHTML = `<strong>${t('neueElo')}</strong><br><br>
         ${p1.name}: ${oldElo1} → <strong>${p1.elo}</strong> (${formatDiff(diff1)})<br>
         ${p2.name}: ${oldElo2} → <strong>${p2.elo}</strong> (${formatDiff(diff2)})`;
 
     document.getElementById('resultButtonsGroup').style.display = 'none';
     summaryBox.style.display = 'block';
-    document.getElementById('closeResultBtn').textContent = 'Fertig';
+    document.getElementById('closeResultBtn').textContent = t('fertig');
 }
 
 document.getElementById('openResultBtn').addEventListener('click', openResultModal);
@@ -572,8 +572,12 @@ document.getElementById('saveCustomTimeBtn').addEventListener('click', () => {
     timeOptions.forEach(b => b.classList.remove('selected'));
     customTimeBtn.classList.add('selected');
 
-    const eloStatusText = isEloEnabled ? 'Elo: An' : 'Elo: Aus';
-    customTimeInfo.textContent = `Unten ${formatTime(total1)} | Oben ${formatTime(total2)} (${eloStatusText})`;
+    const eloStatusText = isEloEnabled ? t('eloAn') : t('eloAus');
+    customTimeInfo.textContent = t('customTimeInfoLabel', {
+        time1: formatTime(total1),
+        time2: formatTime(total2),
+        eloStatus: eloStatusText,
+    });
     customTimeInfo.style.display = 'block';
 
     customTimeMenu.style.display = 'none';
@@ -651,3 +655,13 @@ document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscr
 document.getElementById('quickFullscreenBtn').addEventListener('click', toggleFullscreen);
 // Initialisierung
 updateDisplay();
+
+// Sprache initialisieren
+const languageSelect = document.getElementById('languageSelect');
+if (languageSelect) {
+    languageSelect.value = currentLanguage;
+    languageSelect.addEventListener('change', (e) => {
+        setLanguage(e.target.value);
+    });
+}
+applyLanguage();

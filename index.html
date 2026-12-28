@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Schachuhr</title>
+    <title data-i18n="appTitle">Schachuhr</title>
     <link rel="stylesheet" href="style.css">
+    <!-- PWA Einbindung -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1e1e">
     <link rel="apple-touch-icon" href="icon.png">
@@ -14,167 +15,175 @@
 
 <!-- 1. Startmenü -->
 <div id="mainMenu" class="menu-overlay">
-    <button id="playersMenuBtn" class="top-right-btn">👥 Personen</button>
+    <button id="playersMenuBtn" class="top-right-btn" data-i18n="personen">👥 Personen</button>
     <div class="menu-content main-menu-content">
         <img src="icon.png" alt="Schachuhr Logo" class="menu-logo">
-        <h1>Schach</h1>
-        <button id="playMenuBtn" class="chess-btn">Spielen</button>
-        <button id="settingsMenuBtn" class="secondary-btn">Einstellungen</button>
+        <h1 data-i18n="appTitle">Schach</h1>
+        <button id="playMenuBtn" class="chess-btn" data-i18n="spielen">Spielen</button>
+        <button id="settingsMenuBtn" class="secondary-btn" data-i18n="einstellungen">Einstellungen</button>
     </div>
 </div>
 
 <!-- 1b. Personen-Menü (Elo-Liste & Spieler hinzufügen) -->
 <div id="playersMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content">
-        <h2>Personen & Elo</h2>
+        <h2 data-i18n="personenElo">Personen & Elo</h2>
         <div class="add-player-box">
-            <input type="text" id="newPlayerName" placeholder="Name eingeben" maxlength="20">
-            <input type="password" id="newPlayerPass" placeholder="Passwort (optional)">
-            <button id="addPlayerBtn" class="chess-btn small-chess-btn">Hinzufügen</button>
+            <input type="text" id="newPlayerName" placeholder="Name eingeben" maxlength="20" data-i18n-placeholder="nameEingeben">
+            <input type="password" id="newPlayerPass" placeholder="Passwort (optional)" data-i18n-placeholder="passwortOptional">
+            <button id="addPlayerBtn" class="chess-btn small-chess-btn" data-i18n="hinzufuegen">Hinzufügen</button>
         </div>
         <div id="playersList" class="players-list"></div>
-        <button id="backFromPlayersBtn" class="back-btn">Zurück</button>
+        <button id="backFromPlayersBtn" class="back-btn" data-i18n="abbrechen">Zurück</button>
     </div>
 </div>
 
 <!-- 2. Spielzeit- & Spielerauswahl -->
 <div id="playMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content play-menu-content">
-        <h2>Spielen</h2>
+        <h2 data-i18n="spielenHeader">Spielen</h2>
 
         <!-- Spielerauswahl -->
         <div class="player-select-group">
             <div class="player-select-row">
-                <span>Spieler 1 (Unten):</span>
+                <span data-i18n="spieler1Unten">Spieler 1 (Unten):</span>
                 <button id="selectP1Btn" class="select-person-btn">Gast</button>
             </div>
             <div class="player-select-row">
-                <span>Spieler 2 (Oben):</span>
+                <span data-i18n="spieler2Oben">Spieler 2 (Oben):</span>
                 <button id="selectP2Btn" class="select-person-btn">Gast</button>
             </div>
         </div>
 
-        <p class="menu-label">Spielzeit wählen</p>
+        <p class="menu-label" data-i18n="zeitWahlen">Spielzeit wählen</p>
         <div class="time-options-group">
-            <button class="time-option" data-seconds="180">3 Min</button>
-            <button class="time-option" data-seconds="300">5 Min</button>
-            <button class="time-option selected" data-seconds="600">10 Min</button>
-            <button class="time-option" data-seconds="900">15 Min</button>
-            <button id="customTimeBtn" class="time-option gear-btn" title="Wunschzeit & Elo">⚙️</button>
+            <button class="time-option" data-seconds="180" data-i18n="dreiMin">3 Min</button>
+            <button class="time-option" data-seconds="300" data-i18n="fuenfMin">5 Min</button>
+            <button class="time-option selected" data-seconds="600" data-i18n="zehnMin">10 Min</button>
+            <button class="time-option" data-seconds="900" data-i18n="fuenfzehnMin">15 Min</button>
+            <button id="customTimeBtn" class="time-option gear-btn" data-i18n-title="customTimeTitle" title="Wunschzeit & Elo">⚙️</button>
         </div>
         <p id="customTimeInfo" class="custom-info" style="display: none;"></p>
-        <button id="startGameBtn" class="chess-btn">Spiel starten</button>
-        <button id="backToMainBtn" class="back-btn">Zurück</button>
+        <button id="startGameBtn" class="chess-btn" data-i18n="spielStarten">Spiel starten</button>
+        <button id="backToMainBtn" class="back-btn" data-i18n="abbrechen">Zurück</button>
     </div>
 </div>
 
 <!-- 2a. Modal: Person für Slot auswählen -->
 <div id="choosePersonModal" class="menu-overlay" style="display: none;">
     <div class="menu-content">
-        <h2 id="choosePersonTitle">Spieler wählen</h2>
+        <h2 id="choosePersonTitle" data-i18n="spielerWahlen">Spieler wählen</h2>
         <div id="choosePersonList" class="players-list"></div>
-        <button id="cancelChoosePersonBtn" class="back-btn">Abbrechen</button>
+        <button id="cancelChoosePersonBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
     </div>
 </div>
 
 <!-- 2b. Modal: Passwort-Abfrage -->
 <div id="passwordModal" class="menu-overlay" style="display: none;">
     <div class="menu-content">
-        <h2 id="passwordModalTitle">Passwort eingeben</h2>
-        <p class="menu-label">Dieses Profil ist geschützt</p>
-        <input type="password" id="verifyPasswordInput" class="modal-input" placeholder="Passwort">
+        <h2 id="passwordModalTitle" data-i18n="passwortEingeben">Passwort eingeben</h2>
+        <p class="menu-label" data-i18n="profilGeschuetzt">Dieses Profil ist geschützt</p>
+        <input type="password" id="verifyPasswordInput" class="modal-input" placeholder="Passwort" data-i18n-placeholder="passwort">
         <p id="passwordErrorMsg" class="error-text" style="display: none;">Falsches Passwort!</p>
-        <button id="confirmPasswordBtn" class="chess-btn small-chess-btn">Bestätigen</button>
-        <button id="cancelPasswordBtn" class="back-btn">Abbrechen</button>
+        <button id="confirmPasswordBtn" class="chess-btn small-chess-btn" data-i18n="bestaetigen">Bestätigen</button>
+        <button id="cancelPasswordBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
     </div>
 </div>
 
 <!-- 2c. Menü für eigene Wunschzeit & Elo-Schalter -->
 <div id="customTimeMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content">
-        <h2>Zeit & Elo</h2>
-        <p class="menu-label">Zeit für beide Spieler festlegen</p>
+        <h2 data-i18n="customTimeHeader">Zeit & Elo</h2>
+        <p class="menu-label" data-i18n="zeitFuerBeide">Zeit für beide Spieler festlegen</p>
 
         <div class="custom-player-box">
-            <h3>Spieler 1 (Unten)</h3>
+            <h3 data-i18n="spieler1">Spieler 1 (Unten)</h3>
             <div class="time-inputs">
-                <label><input type="number" id="p1Min" min="0" max="180" value="10"> Min</label>
-                <label><input type="number" id="p1Sec" min="0" max="59" value="0"> Sek</label>
+                <label><input type="number" id="p1Min" min="0" max="180" value="10"> <span data-i18n="min">Min</span></label>
+                <label><input type="number" id="p1Sec" min="0" max="59" value="0"> <span data-i18n="sek">Sek</span></label>
             </div>
         </div>
 
         <div class="custom-player-box">
-            <h3>Spieler 2 (Oben)</h3>
+            <h3 data-i18n="spieler2">Spieler 2 (Oben)</h3>
             <div class="time-inputs">
-                <label><input type="number" id="p2Min" min="0" max="180" value="10"> Min</label>
-                <label><input type="number" id="p2Sec" min="0" max="59" value="0"> Sek</label>
+                <label><input type="number" id="p2Min" min="0" max="180" value="10"> <span data-i18n="min">Min</span></label>
+                <label><input type="number" id="p2Sec" min="0" max="59" value="0"> <span data-i18n="sek">Sek</span></label>
             </div>
         </div>
 
         <div class="setting-item row-setting">
-            <label for="eloEnabledToggle">Elo-Wertung aktiv</label>
+            <label for="eloEnabledToggle" data-i18n="eloAktiv">Elo-Wertung aktiv</label>
             <input type="checkbox" id="eloEnabledToggle" class="toggle-checkbox" checked>
         </div>
 
-        <button id="saveCustomTimeBtn" class="chess-btn">Übernehmen</button>
-        <button id="backFromCustomBtn" class="back-btn">Abbrechen</button>
+        <button id="saveCustomTimeBtn" class="chess-btn" data-i18n="uebernehmen">Übernehmen</button>
+        <button id="backFromCustomBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
     </div>
 </div>
 
 <!-- 3. Einstellungs-Menü -->
 <div id="settingsMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content settings-menu-content">
-        <h2>Einstellungen</h2>
+        <h2 data-i18n="einstellungenHeader">Einstellungen</h2>
 
         <div class="setting-item">
-            <label for="volumeSlider">Klick-Lautstärke: <span id="volumeValue">50%</span></label>
+            <label for="volumeSlider" data-i18n="klickLautstaerke">Klick-Lautstärke: <span id="volumeValue">50%</span></label>
             <input type="range" id="volumeSlider" min="0" max="100" value="50">
-            <button id="testSoundBtn" class="small-btn">Ton testen</button>
+            <button id="testSoundBtn" class="small-btn" data-i18n="tonTesten">Ton testen</button>
         </div>
 
         <div class="setting-item row-setting">
-            <label for="vibrateToggle">Vibrations-Feedback</label>
+            <label for="vibrateToggle" data-i18n="vibrationsFeedback">Vibrations-Feedback</label>
             <input type="checkbox" id="vibrateToggle" class="toggle-checkbox" checked>
         </div>
 
         <div class="setting-item">
-            <label for="tickVolumeSlider">Tick-Lautstärke: <span id="tickVolumeValue">50%</span></label>
+            <label for="tickVolumeSlider" data-i18n="tickLautstaerke">Tick-Lautstärke: <span id="tickVolumeValue">50%</span></label>
             <input type="range" id="tickVolumeSlider" min="0" max="100" value="50">
-            <button id="testTickBtn" class="small-btn">Tick testen</button>
+            <button id="testTickBtn" class="small-btn" data-i18n="tickTesten">Tick testen</button>
         </div>
 
-
         <div class="setting-item">
-            <label for="themeSelect">Farb-Theme</label>
+            <label for="themeSelect" data-i18n="farbTheme">Farb-Theme</label>
             <select id="themeSelect" class="theme-select">
-                <option value="chess">Chess.com Grün (Standard)</option>
-                <option value="wood">Klassisch Holz</option>
-                <option value="amoled">AMOLED Schwarz & Blau</option>
+                <option value="chess" data-i18n="themeChess">Chess.com Grün (Standard)</option>
+                <option value="wood" data-i18n="themeWood">Klassisch Holz</option>
+                <option value="amoled" data-i18n="themeAmoled">AMOLED Schwarz & Blau</option>
             </select>
         </div>
 
         <div class="setting-item">
-            <button id="fullscreenBtn" class="secondary-btn">Vollbild umschalten</button>
+            <label for="languageSelect" data-i18n="sprache">Sprache</label>
+            <select id="languageSelect" class="theme-select">
+                <option value="auto" data-i18n="sprachAuto">Automatisch</option>
+                <option value="de" data-i18n="sprachDe">Deutsch</option>
+                <option value="en" data-i18n="sprachEn">Englisch</option>
+            </select>
         </div>
 
-        <button id="backFromSettingsBtn" class="back-btn">Zurück</button>
+        <div class="setting-item">
+            <button id="fullscreenBtn" class="secondary-btn" data-i18n="vollbildUmschalten">Vollbild umschalten</button>
+        </div>
+
+        <button id="backFromSettingsBtn" class="back-btn" data-i18n="abbrechen">Zurück</button>
     </div>
 </div>
 
 <!-- 4. Ergebnis-Fenster (Gewinner / Remis) -->
 <div id="resultModal" class="menu-overlay" style="display: none;">
     <div class="menu-content">
-        <h2>Partie beenden</h2>
-        <p class="menu-label">Wer hat gewonnen?</p>
+        <h2 data-i18n="partieBeenden">Partie beenden</h2>
+        <p class="menu-label" data-i18n="werHatGewonnen">Wer hat gewonnen?</p>
 
         <div id="resultButtonsGroup" class="result-btn-group">
-            <button id="winP1Btn" class="chess-btn result-btn">Spieler 1 gewinnt</button>
-            <button id="winP2Btn" class="chess-btn result-btn">Spieler 2 gewinnt</button>
-            <button id="drawBtn" class="secondary-btn result-btn">Remis (Unentschieden)</button>
+            <button id="winP1Btn" class="chess-btn result-btn" data-i18n="p1Gewinnt">Spieler 1 gewinnt</button>
+            <button id="winP2Btn" class="chess-btn result-btn" data-i18n="p2Gewinnt">Spieler 2 gewinnt</button>
+            <button id="drawBtn" class="secondary-btn result-btn" data-i18n="remis">Remis (Unentschieden)</button>
         </div>
 
         <div id="eloSummaryBox" class="elo-summary-box" style="display: none;"></div>
-        <button id="closeResultBtn" class="back-btn">Abbrechen</button>
+        <button id="closeResultBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
     </div>
 </div>
 
@@ -182,25 +191,26 @@
 <div id="player2" class="clock rotated" onclick="switchTurn(2)">
     <span id="label2" class="player-tag"></span>
     <span id="time2">10:00</span>
-    <span id="moves2" class="move-counter">Züge: 0</span>
+    <span id="moves2" class="move-counter"></span>
 </div>
 
 <!-- Steuerleiste in der Mitte -->
 <div class="controls">
-    <button id="backToMenuFromClockBtn">Menü</button>
-    <button id="pauseBtn" onclick="togglePause()">Pause</button>
-    <button onclick="resetGame()">Reset</button>
-    <button id="openResultBtn" class="elo-result-btn" style="display: none;">Ergebnis</button>
-    <button id="quickFullscreenBtn" title="Vollbild">⛶</button>
+    <button id="backToMenuFromClockBtn" data-i18n="menu">Menü</button>
+    <button id="pauseBtn" onclick="togglePause()" data-i18n="pause">Pause</button>
+    <button onclick="resetGame()" data-i18n="reset">Reset</button>
+    <button id="openResultBtn" class="elo-result-btn" style="display: none;" data-i18n="ergebnis">Ergebnis</button>
+    <button id="quickFullscreenBtn" title="Vollbild" data-i18n-title="vollbild">⛶</button>
 </div>
 
 <!-- Unterer Spieler -->
 <div id="player1" class="clock" onclick="switchTurn(1)">
     <span id="label1" class="player-tag"></span>
     <span id="time1">10:00</span>
-    <span id="moves1" class="move-counter">Züge: 0</span>
+    <span id="moves1" class="move-counter"></span>
 </div>
 
+<script src="i18n.js"></script>
 <script src="script.js"></script>
 <script>
     if ('serviceWorker' in navigator) {
