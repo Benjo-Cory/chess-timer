@@ -27,6 +27,11 @@ let isVibrateEnabled = localStorage.getItem('chessClockVibrate') !== null
     : true;
 let currentTheme = localStorage.getItem('chessClockTheme') || 'chess';
 
+let isTickEnabled = localStorage.getItem('chessClockTickSound') !== null
+    ? localStorage.getItem('chessClockTickSound') === 'true'
+    : true;
+
+
 function applyTheme(themeName) {
     document.body.classList.remove('theme-wood', 'theme-amoled');
     if (themeName === 'wood') document.body.classList.add('theme-wood');
@@ -70,6 +75,30 @@ function triggerFeedback() {
 
     osc.start();
     osc.stop(audioCtx.currentTime + 0.03);
+}
+
+function playTickSound() {
+    if (!isTickEnabled || clickVolume <= 0) return;
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(950, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.015);
+
+    // Deutlich dezenter als der Umschalt-Klick
+    const tickGain = clickVolume * 0.15;
+    gain.gain.setValueAtTime(tickGain, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.015);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.015);
 }
 
 function toggleFullscreen() {
@@ -136,9 +165,11 @@ function startTimer() {
 
         if (activePlayer === 1 && time1 > 0) {
             time1--;
+            playTickSound();
             if (time1 === 0) handleTimeout(1);
         } else if (activePlayer === 2 && time2 > 0) {
             time2--;
+            playTickSound();
             if (time2 === 0) handleTimeout(2);
         }
         updateDisplay();
@@ -584,6 +615,17 @@ vibrateToggle.addEventListener('change', (e) => {
         navigator.vibrate(40);
     }
 });
+
+const tickSoundToggle = document.getElementById('tickSoundToggle');
+if (tickSoundToggle) {
+    tickSoundToggle.checked = isTickEnabled;
+    tickSoundToggle.addEventListener('change', (e) => {
+        isTickEnabled = e.target.checked;
+        localStorage.setItem('chessClockTickSound', isTickEnabled);
+        if (isTickEnabled) playTickSound();
+    });
+}
+
 const themeSelect = document.getElementById('themeSelect');
 themeSelect.value = currentTheme;
 themeSelect.addEventListener('change', (e) => {
