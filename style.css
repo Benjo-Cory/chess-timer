@@ -7,6 +7,7 @@
     --accent-shadow: #5d8a3a;
     --bg-controls: #121212;
     --btn-secondary: #333333;
+    --bg-pattern: rgba(255, 255, 255, 0.035);
 }
 
 body.theme-wood {
@@ -18,6 +19,7 @@ body.theme-wood {
     --accent-shadow: #8c5a2b;
     --bg-controls: #1c120c;
     --btn-secondary: #4f3524;
+    --bg-pattern: rgba(255, 255, 255, 0.045);
 }
 
 body.theme-amoled {
@@ -29,6 +31,7 @@ body.theme-amoled {
     --accent-shadow: #1565c0;
     --bg-controls: #000000;
     --btn-secondary: #1a1a1a;
+    --bg-pattern: rgba(255, 255, 255, 0.05);
 }
 
 * {
@@ -47,6 +50,52 @@ body {
     font-family: system-ui, -apple-system, sans-serif;
     overflow: hidden;
     color: #ffffff;
+}
+
+/* Dezentes Schachbrett-Muster im Hintergrund */
+body,
+.menu-overlay {
+    background-image:
+        linear-gradient(45deg, var(--bg-pattern) 25%, transparent 25%, transparent 75%, var(--bg-pattern) 75%),
+        linear-gradient(45deg, var(--bg-pattern) 25%, transparent 25%, transparent 75%, var(--bg-pattern) 75%);
+    background-size: 320px 320px;
+    background-position: 0 0, 160px 160px;
+}
+
+/* Hauptmenü: dezente Schachfiguren statt Schachbrett-Kästchen (statischer Fallback) */
+#mainMenu {
+    overflow: hidden;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='%23ffffff' fill-opacity='0.06' font-family='Segoe UI Symbol, DejaVu Sans, Arial Unicode MS, sans-serif' text-anchor='middle'%3E%3Ctext x='40' y='70' font-size='64' transform='rotate(-18 40 70)'%3E%E2%99%9E%3C/text%3E%3Ctext x='180' y='55' font-size='44' transform='rotate(25 180 55)'%3E%E2%99%9F%3C/text%3E%3Ctext x='320' y='95' font-size='72' transform='rotate(12 320 95)'%3E%E2%99%9C%3C/text%3E%3Ctext x='95' y='190' font-size='52' transform='rotate(38 95 190)'%3E%E2%99%9D%3C/text%3E%3Ctext x='260' y='205' font-size='60' transform='rotate(-28 260 205)'%3E%E2%99%9B%3C/text%3E%3Ctext x='385' y='250' font-size='46' transform='rotate(-45 385 250)'%3E%E2%99%9F%3C/text%3E%3Ctext x='55' y='330' font-size='70' transform='rotate(18 55 330)'%3E%E2%99%9A%3C/text%3E%3Ctext x='205' y='345' font-size='56' transform='rotate(-12 205 345)'%3E%E2%99%9E%3C/text%3E%3Ctext x='340' y='385' font-size='50' transform='rotate(33 340 385)'%3E%E2%99%9C%3C/text%3E%3Ctext x='150' y='405' font-size='40' transform='rotate(-25 150 405)'%3E%E2%99%9B%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-size: 420px 420px;
+    background-position: 0 0;
+    background-repeat: repeat;
+}
+
+#mainMenuCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#mainMenu.menu-anim-enabled {
+    background-image: none;
+}
+
+#mainMenu.menu-anim-enabled #mainMenuCanvas {
+    display: block;
+}
+
+#mainMenu .main-menu-content {
+    position: relative;
+    z-index: 1;
+}
+
+#mainMenu .top-right-btn {
+    z-index: 10;
 }
 
 .clock {
@@ -126,7 +175,7 @@ button:active {
     left: 0;
     width: 100%;
     height: 100%;
-    background: var(--bg-main);
+    background-color: var(--bg-main);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -484,11 +533,56 @@ button:active {
     border-radius: 10px;
 }
 
-.toggle-checkbox {
-    width: 22px;
-    height: 22px;
-    accent-color: var(--accent-color);
+/* Schiebeschalter statt Checkbox */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 54px;
+    height: 30px;
+    flex-shrink: 0;
     cursor: pointer;
+}
+
+.switch .toggle-checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.switch-slider {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    transition: background-color 0.2s;
+}
+
+.switch-slider::before {
+    content: '';
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s;
+}
+
+.toggle-checkbox:checked + .switch-slider {
+    background-color: var(--accent-color);
+}
+
+.toggle-checkbox:checked + .switch-slider::before {
+    transform: translateX(24px);
+}
+
+.toggle-checkbox:focus-visible + .switch-slider {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
 }
 
 input[type="range"] {

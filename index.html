@@ -15,6 +15,7 @@
 
 <!-- 1. Startmenü -->
 <div id="mainMenu" class="menu-overlay">
+    <canvas id="mainMenuCanvas" aria-hidden="true"></canvas>
     <div class="top-left-buttons">
         <button id="statsMenuBtn" class="top-menu-btn" data-i18n="statistik">Statistik</button>
         <button id="historyMenuBtn" class="top-menu-btn" data-i18n="historie">Historie</button>
@@ -157,7 +158,10 @@
 
         <div class="setting-item row-setting">
             <label for="eloEnabledToggle" data-i18n="eloAktiv">Elo-Wertung aktiv</label>
-            <input type="checkbox" id="eloEnabledToggle" class="toggle-checkbox" checked>
+            <label class="switch">
+                <input type="checkbox" id="eloEnabledToggle" class="toggle-checkbox" checked>
+                <span class="switch-slider"></span>
+            </label>
         </div>
 
         <button id="saveCustomTimeBtn" class="chess-btn" data-i18n="uebernehmen">Übernehmen</button>
@@ -178,7 +182,10 @@
 
         <div class="setting-item row-setting">
             <label for="vibrateToggle" data-i18n="vibrationsFeedback">Vibrations-Feedback</label>
-            <input type="checkbox" id="vibrateToggle" class="toggle-checkbox" checked>
+            <label class="switch">
+                <input type="checkbox" id="vibrateToggle" class="toggle-checkbox" checked>
+                <span class="switch-slider"></span>
+            </label>
         </div>
 
         <div class="setting-item">
@@ -203,6 +210,14 @@
                 <option value="de" data-i18n="sprachDe">Deutsch</option>
                 <option value="en" data-i18n="sprachEn">Englisch</option>
             </select>
+        </div>
+
+        <div class="setting-item row-setting">
+            <label for="menuAnimationToggle" data-i18n="hintergrundAnimation">Schachfiguren-Animation</label>
+            <label class="switch">
+                <input type="checkbox" id="menuAnimationToggle" class="toggle-checkbox" checked>
+                <span class="switch-slider"></span>
+            </label>
         </div>
 
         <div class="setting-item">
