@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title data-i18n="appTitle">Schachuhr</title>
+    <title data-i18n="pageTitle">Family Chess</title>
     <link rel="stylesheet" href="style.css">
     <!-- PWA Einbindung -->
     <link rel="manifest" href="manifest.json">
@@ -22,19 +22,92 @@
     </div>
     <button id="personsMenuBtn" class="top-right-btn" data-i18n="personen">👥 Personen</button>
     <div class="menu-content main-menu-content">
-        <img src="icon.png" alt="Schachuhr Logo" class="menu-logo">
-        <h1 data-i18n="appTitle">Schach</h1>
+        <img src="icon.png" alt="Family Chess Logo" class="menu-logo">
+        <h1 data-i18n="appTitle">Family Chess</h1>
         <button id="playMenuBtn" class="chess-btn" data-i18n="spielen">Spielen</button>
+        <button id="minigamesMenuBtn" class="secondary-btn" data-i18n="minispiele">Minispiele</button>
         <button id="settingsMenuBtn" class="secondary-btn" data-i18n="einstellungen">Einstellungen</button>
+    </div>
+</div>
+
+<!-- 1a1. Minispiele-Menü -->
+<div id="minigamesMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 data-i18n="minispiele">Minispiele</h2>
+        <p class="menu-label" data-i18n="minispieleHinweis">Kleine Übungen für zwischendurch.</p>
+        <button id="coordsTrainerBtn" class="chess-btn" data-i18n="brettKoordinatenTrainer">Brett-Koordinaten-Trainer</button>
+        <p class="settings-hint" data-i18n="koordinatenKurzbeschreibung">Finde zufällige Felder wie „f6“ oder „c3“ so schnell wie möglich auf dem Schachbrett – ideal, um die Notation blind zu lernen.</p>
+        <button id="backFromMinigamesBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1a2. Brett-Koordinaten-Trainer -->
+<div id="coordsTrainerModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content coords-trainer-content">
+        <h2 data-i18n="brettKoordinatenTrainer">Brett-Koordinaten-Trainer</h2>
+        <p id="coordsStatus" class="menu-label"></p>
+        <div id="coordsTarget" class="coords-target" aria-live="polite">–</div>
+        <div class="coords-stats">
+            <div class="coords-stat">
+                <span data-i18n="koordinatenGetroffen">Getroffen</span>
+                <strong id="coordsProgress">0 / 20</strong>
+            </div>
+            <div class="coords-stat">
+                <span data-i18n="koordinatenZeit">Zeit</span>
+                <strong id="coordsTime">0,0 s</strong>
+            </div>
+            <div class="coords-stat">
+                <span data-i18n="koordinatenFehler">Fehltipps</span>
+                <strong id="coordsMistakes">0</strong>
+            </div>
+        </div>
+        <p id="coordsBest" class="settings-hint"></p>
+        <div id="coordsBoard" class="coords-board" role="group"></div>
+        <button id="coordsStartBtn" class="chess-btn" data-i18n="koordinatenStart">Runde starten</button>
+        <button id="coordsAgainBtn" class="chess-btn" style="display: none;" data-i18n="koordinatenNeueRunde">Nochmal spielen</button>
+        <button id="backFromCoordsTrainerBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
 
 <!-- 1b. Statistik-Menü (Liste der gespeicherten Spieler) -->
 <div id="playersMenu" class="menu-overlay" style="display: none;">
-    <div class="menu-content">
+    <div class="menu-content stats-menu-content">
         <h2 data-i18n="statistik">Statistik</h2>
-        <div id="playersList" class="players-list"></div>
+        <h3 class="stats-heading" data-i18n="gesamtstatistik">Gesamtstatistik</h3>
+        <div id="globalStatsBox" class="profile-stats-box"></div>
+        <div class="stats-nav">
+            <button id="statsEloBtn" type="button" class="stats-nav-btn" data-i18n="eloRangliste">Elo-Rangliste</button>
+            <button id="statsTournamentBtn" type="button" class="stats-nav-btn" data-i18n="turnierStatistik">Turnier-Statistik</button>
+            <button id="statsProfilesBtn" type="button" class="stats-nav-btn" data-i18n="spielerprofile">Spielerprofile</button>
+        </div>
         <button id="backFromPlayersBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1b1a. Elo-Rangliste -->
+<div id="eloRankingModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content stats-menu-content">
+        <h2 data-i18n="eloRangliste">Elo-Rangliste</h2>
+        <div id="eloRankingList" class="ranking-list"></div>
+        <button id="backFromEloRankingBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1b1b. Turnier-Statistik -->
+<div id="tournamentStatsModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content stats-menu-content">
+        <h2 data-i18n="turnierStatistik">Turnier-Statistik</h2>
+        <div id="tournamentStatsBox" class="profile-stats-box"></div>
+        <button id="backFromTournamentStatsBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1b1c. Spielerprofile -->
+<div id="playerProfilesModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content stats-menu-content">
+        <h2 data-i18n="spielerprofile">Spielerprofile</h2>
+        <div id="playersList" class="players-list"></div>
+        <button id="backFromProfilesBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
 
@@ -45,6 +118,14 @@
         <div class="add-player-box">
             <input type="text" id="newPlayerName" placeholder="Name eingeben" maxlength="20" data-i18n-placeholder="nameEingeben">
             <input type="password" id="newPlayerPass" placeholder="Passwort (optional)" data-i18n-placeholder="passwortOptional">
+            <div class="avatar-upload">
+                <input type="file" id="newPlayerAvatarInput" accept="image/*" style="display: none;">
+                <div id="newPlayerAvatarPreview" class="avatar-preview" style="display: none;"></div>
+                <div class="avatar-upload-actions">
+                    <button type="button" id="newPlayerAvatarBtn" class="secondary-btn small-btn" data-i18n="profilbildWaehlen">Profilbild wählen</button>
+                    <button type="button" id="newPlayerAvatarRemoveBtn" class="cointoss-skip-btn" data-i18n="profilbildEntfernen" style="display: none;">Entfernen</button>
+                </div>
+            </div>
             <button id="addPlayerBtn" class="chess-btn small-chess-btn" data-i18n="hinzufuegen">Hinzufügen</button>
         </div>
         <div id="addPlayersList" class="players-list"></div>
@@ -63,12 +144,64 @@
     </div>
 </div>
 
+<!-- 1b4. Modal: Person bearbeiten (Elo nicht änderbar) -->
+<div id="editPlayerModal" class="menu-overlay confirm-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 data-i18n="spielerBearbeiten">Spieler bearbeiten</h2>
+        <p id="editPlayerEloLabel" class="menu-label"></p>
+        <div class="add-player-box">
+            <input type="text" id="editPlayerName" placeholder="Name eingeben" maxlength="20" data-i18n-placeholder="nameEingeben">
+            <input type="password" id="editPlayerPass" placeholder="Neues Passwort (optional)" data-i18n-placeholder="neuesPasswortOptional">
+            <div class="avatar-upload">
+                <input type="file" id="editPlayerAvatarInput" accept="image/*" style="display: none;">
+                <div id="editPlayerAvatarPreview" class="avatar-preview" style="display: none;"></div>
+                <div class="avatar-upload-actions">
+                    <button type="button" id="editPlayerAvatarBtn" class="secondary-btn small-btn" data-i18n="profilbildWaehlen">Profilbild wählen</button>
+                    <button type="button" id="editPlayerAvatarRemoveBtn" class="cointoss-skip-btn" data-i18n="profilbildEntfernen" style="display: none;">Entfernen</button>
+                </div>
+            </div>
+            <label class="edit-checkbox-row">
+                <input type="checkbox" id="editPlayerRemovePass">
+                <span data-i18n="passwortEntfernen">Passwort entfernen</span>
+            </label>
+            <p id="editPlayerError" class="error-text" style="display: none;"></p>
+            <button id="savePlayerEditBtn" class="chess-btn small-chess-btn" data-i18n="speichern">Speichern</button>
+        </div>
+        <button id="cancelEditPlayerBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
+    </div>
+</div>
+
 <!-- 1c. Spieler-Statistik-Modal -->
 <div id="playerStatsModal" class="menu-overlay" style="display: none;">
     <div class="menu-content">
         <h2 id="playerStatsName">Profil</h2>
         <h3 class="stats-heading" data-i18n="statistik">Statistik</h3>
         <div id="playerStatsBox" class="profile-stats-box"></div>
+        <h3 class="stats-heading" data-i18n="eloVerlauf">Elo-Verlauf</h3>
+        <div class="elo-chart-controls">
+            <label class="elo-chart-control">
+                <span data-i18n="eloRangeLabel">Anzahl Partien</span>
+                <select id="eloRangeSelect" class="theme-select settings-select">
+                    <option value="20" data-i18n="eloRange20">Letzte 20</option>
+                    <option value="50" data-i18n="eloRange50">Letzte 50</option>
+                    <option value="100" data-i18n="eloRange100">Letzte 100</option>
+                    <option value="all" data-i18n="eloRangeAll">Alle</option>
+                </select>
+            </label>
+            <label class="elo-chart-control">
+                <span data-i18n="eloPeriodLabel">Zeitraum</span>
+                <select id="eloPeriodSelect" class="theme-select settings-select">
+                    <option value="all" data-i18n="periodAll">Gesamter Zeitraum</option>
+                    <option value="30" data-i18n="period30">Letzte 30 Tage</option>
+                    <option value="90" data-i18n="period90">Letzte 90 Tage</option>
+                    <option value="365" data-i18n="period365">Letztes Jahr</option>
+                </select>
+            </label>
+        </div>
+        <div class="elo-chart-box">
+            <canvas id="eloChartCanvas"></canvas>
+            <p id="eloChartEmpty" class="menu-label" data-i18n="eloVerlaufLeer" style="display: none;">Noch keine gewerteten Partien.</p>
+        </div>
         <button id="backFromStatsBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
@@ -77,8 +210,45 @@
 <div id="historyMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content">
         <h2 data-i18n="historie">Historie</h2>
-        <div id="matchHistoryList" class="players-list"></div>
+        <div class="history-filters" role="group" aria-label="Filter">
+            <label class="history-filter-check">
+                <input type="checkbox" id="historyFilterTournaments">
+                <span data-i18n="historyFilterTournaments">Nur Turniere</span>
+            </label>
+            <label class="history-filter-check">
+                <input type="checkbox" id="historyFilterRated">
+                <span data-i18n="historyFilterRated">Nur gewertet</span>
+            </label>
+            <label class="history-filter-player">
+                <span data-i18n="historyFilterPlayer">Spieler</span>
+                <select id="historyFilterPlayer" class="theme-select settings-select"></select>
+            </label>
+        </div>
+        <div id="matchHistoryList" class="players-list history-list"></div>
         <button id="backFromHistoryBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1e. Turnier-Archiv: Turnierbaum aus der Historie -->
+<div id="tournamentArchiveModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content tournament-content">
+        <h2 id="archiveTournamentTitle">Turnierbaum</h2>
+        <div id="archiveTournamentInfo" class="tournament-info"></div>
+        <div id="archiveTournamentBracket" class="tournament-bracket" style="display: none;"></div>
+        <div id="archiveTournamentSchedule" class="tournament-schedule"></div>
+        <button id="backFromArchiveBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1f. Partie-Details aus dem Turnier-Archiv -->
+<div id="tournamentMatchDetailModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 id="matchDetailTitle"></h2>
+        <p id="matchDetailRound" class="menu-label"></p>
+        <div id="matchDetailBox" class="profile-stats-box"></div>
+        <p class="menu-label match-detail-player-label" data-i18n="spielerProfilOeffnen">Spieler antippen für das Profil</p>
+        <div id="matchDetailPlayers" class="match-detail-players"></div>
+        <button id="backFromMatchDetailBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
 
@@ -87,29 +257,170 @@
     <div class="menu-content play-menu-content">
         <h2 data-i18n="spielenHeader">Spielen</h2>
 
+        <button id="tournamentBtn" class="secondary-btn play-tournament-btn" data-i18n="turnier">🏆 Turnier</button>
+
         <!-- Spielerauswahl -->
-        <div class="player-select-group">
-            <div class="player-select-row">
-                <span data-i18n="spieler1Unten">Spieler 1 (Unten):</span>
-                <button id="selectP1Btn" class="select-person-btn">Gast</button>
-            </div>
-            <div class="player-select-row">
-                <span data-i18n="spieler2Oben">Spieler 2 (Oben):</span>
-                <button id="selectP2Btn" class="select-person-btn">Gast</button>
+        <div class="play-section">
+            <h3 class="play-section-title" data-i18n="spielenSpieler">Spieler</h3>
+            <div class="player-select-group">
+                <div class="player-select-row">
+                    <span data-i18n="spieler1Unten">Spieler 1 (Unten):</span>
+                    <button id="selectP1Btn" class="select-person-btn">Gast</button>
+                </div>
+                <div id="headToHeadInfo" class="head-to-head" style="display: none;"></div>
+                <div class="player-select-row">
+                    <span data-i18n="spieler2Oben">Spieler 2 (Oben):</span>
+                    <button id="selectP2Btn" class="select-person-btn">Gast</button>
+                </div>
             </div>
         </div>
 
-        <p class="menu-label" data-i18n="zeitWahlen">Spielzeit wählen</p>
-        <div class="time-options-group">
-            <button class="time-option" data-seconds="180" data-i18n="dreiMin">3 Min</button>
-            <button class="time-option" data-seconds="300" data-i18n="fuenfMin">5 Min</button>
-            <button class="time-option selected" data-seconds="600" data-i18n="zehnMin">10 Min</button>
-            <button class="time-option" data-seconds="900" data-i18n="fuenfzehnMin">15 Min</button>
-            <button id="customTimeBtn" class="time-option gear-btn" data-i18n-title="customTimeTitle" title="Wunschzeit & Elo">⚙️</button>
+        <!-- Spielzeit -->
+        <div class="play-section">
+            <div class="play-section-header">
+                <h3 class="play-section-title" data-i18n="spielenSpielzeit">Spielzeit</h3>
+                <button id="customTimeBtn" class="gear-btn" data-i18n-title="customTimeTitle" title="Wunschzeit & Elo">⚙️</button>
+            </div>
+            <div class="time-options-group">
+                <button class="time-option" data-seconds="180" data-i18n="dreiMin">3 Min</button>
+                <button class="time-option" data-seconds="300" data-i18n="fuenfMin">5 Min</button>
+                <button class="time-option selected" data-seconds="600" data-i18n="zehnMin">10 Min</button>
+                <button class="time-option" data-seconds="900" data-i18n="fuenfzehnMin">15 Min</button>
+            </div>
+            <div class="play-increment-row">
+                <label for="playIncrementToggle" data-i18n="fischerInkrement">Fischer-Inkrement</label>
+                <div class="play-increment-controls">
+                    <label class="switch">
+                        <input type="checkbox" id="playIncrementToggle" class="toggle-checkbox">
+                        <span class="switch-slider"></span>
+                    </label>
+                    <input type="number" id="playIncrementSeconds" min="0" max="60" value="5" class="play-increment-input">
+                    <span data-i18n="inkrementSekProZug">Sek pro Zug</span>
+                </div>
+            </div>
+            <p id="customTimeInfo" class="custom-info" style="display: none;"></p>
         </div>
-        <p id="customTimeInfo" class="custom-info" style="display: none;"></p>
-        <button id="startGameBtn" class="chess-btn" data-i18n="spielStarten">Spiel starten</button>
+
+        <div class="cointoss-row">
+            <button id="coinTossBtn" type="button" class="secondary-btn small-btn cointoss-btn" data-i18n="muenzwurfBtn">🪙 Münzwurf – Wer spielt Weiß?</button>
+            <button id="coinTossSkipBtn" type="button" class="cointoss-skip-btn" data-i18n="muenzwurfSkip" style="display: none;">Überspringen</button>
+        </div>
+        <p id="coinTossResult" class="cointoss-result" aria-live="polite" style="display: none;"></p>
+
+        <button id="startGameBtn" class="chess-btn play-start-btn" data-i18n="spielStarten">Spiel starten</button>
         <button id="backToMainBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 2t. Mini-Turnier (Round-Robin) -->
+<div id="tournamentMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content tournament-content">
+        <h2 data-i18n="miniTurnier">Mini-Turnier</h2>
+
+        <div id="tournamentEloRow" class="setting-item row-setting tournament-elo-row">
+            <label for="tournamentEloToggle" data-i18n="turnierEloRechnung">Elo-Rechnung</label>
+            <label class="switch">
+                <input type="checkbox" id="tournamentEloToggle" class="toggle-checkbox" checked>
+                <span class="switch-slider"></span>
+            </label>
+        </div>
+
+        <div id="tournamentSetup">
+            <div class="tournament-option-row">
+                <label class="tournament-option-label" for="tournamentNameInput" data-i18n="turnierName">Turniername</label>
+                <input type="text" id="tournamentNameInput" class="tournament-name-input" maxlength="40" placeholder="Name (optional)" data-i18n-placeholder="turnierNameOptional">
+            </div>
+
+            <div class="tournament-option-row">
+                <span class="tournament-option-label" data-i18n="turnierFormat">Turnierform</span>
+                <div class="tournament-choice-group" id="tournamentFormatGroup">
+                    <button type="button" class="tournament-choice-btn selected" data-format="round-robin" data-i18n="formatRoundRobin">Jeder gegen jeden</button>
+                    <button type="button" class="tournament-choice-btn" data-format="knockout" data-i18n="formatKnockout">K.-o.-Baum</button>
+                </div>
+            </div>
+
+            <div class="tournament-option-row">
+                <span class="tournament-option-label" data-i18n="turnierZeit">Spielzeit</span>
+                <div class="tournament-choice-group" id="tournamentTimeModeGroup">
+                    <button type="button" class="tournament-choice-btn selected" data-timemode="same" data-i18n="zeitGleich">Gleiche Zeit für alle Spiele</button>
+                    <button type="button" class="tournament-choice-btn" data-timemode="custom" data-i18n="zeitProSpiel">Benutzerdefiniert pro Spiel</button>
+                </div>
+            </div>
+
+            <div id="tournamentSameTimeRow" class="tournament-time-row">
+                <input type="number" id="tournamentTimeMin" min="0" max="180" value="10" class="tournament-time-input">
+                <span data-i18n="min">Min</span>
+                <input type="number" id="tournamentTimeSec" min="0" max="59" value="0" class="tournament-time-input">
+                <span data-i18n="sek">Sek</span>
+            </div>
+            <p id="tournamentCustomTimeHint" class="menu-label tournament-hint" data-i18n="zeitWirdAbgefragt" style="display: none;">Die Zeit wird vor jedem Spiel abgefragt.</p>
+
+            <div id="tournamentIncrementRow" class="tournament-option-row">
+                <span class="tournament-option-label" data-i18n="fischerInkrement">Fischer-Inkrement</span>
+                <div class="tournament-increment-controls">
+                    <label class="switch">
+                        <input type="checkbox" id="tournamentIncrementToggle" class="toggle-checkbox">
+                        <span class="switch-slider"></span>
+                    </label>
+                    <input type="number" id="tournamentIncrementSeconds" min="0" max="60" value="5" class="tournament-time-input">
+                    <span data-i18n="inkrementSekProZug">Sek pro Zug</span>
+                </div>
+            </div>
+
+            <p class="menu-label" data-i18n="turnierSpielerWaehlen">Wähle 3 bis 12 Spieler aus</p>
+            <div id="tournamentPlayerList" class="players-list"></div>
+            <p id="tournamentCount" class="menu-label"></p>
+            <button id="createTournamentBtn" class="chess-btn small-chess-btn" data-i18n="turnierErstellen">Turnier erstellen</button>
+        </div>
+
+        <div id="tournamentActive" style="display: none;">
+            <div id="tournamentInfo" class="tournament-info"></div>
+            <div id="tournamentBracket" class="tournament-bracket" style="display: none;"></div>
+            <div id="tournamentSchedule" class="tournament-schedule"></div>
+            <div id="tournamentStandings" class="tournament-standings"></div>
+            <button id="newTournamentBtn" class="secondary-btn small-btn" data-i18n="neuesTurnier">Neues Turnier</button>
+        </div>
+
+        <button id="backFromTournamentBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 2t3. Gewinner-Animation Turnier -->
+<div id="tournamentWinnerOverlay" class="menu-overlay confirm-overlay winner-overlay" style="display: none;">
+    <div id="winnerConfetti" class="winner-confetti"></div>
+    <div class="winner-content">
+        <div class="winner-trophy">🏆</div>
+        <h2 id="tournamentWinnerName"></h2>
+        <p class="menu-label" data-i18n="turnierGewinnerGlueckwunsch">Herzlichen Glückwunsch!</p>
+        <button id="closeWinnerBtn" class="chess-btn small-chess-btn" data-i18n="schliessen">Schließen</button>
+    </div>
+</div>
+
+<!-- 2t2. Modal: Zeit für Turnierpartie (benutzerdefiniert pro Spiel) -->
+<div id="tournamentTimeModal" class="menu-overlay confirm-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 data-i18n="turnierZeitFuerSpiel">Zeit für dieses Spiel</h2>
+        <p id="tournamentTimeMatchLabel" class="menu-label"></p>
+        <div class="custom-player-box">
+            <h3 id="tournamentTimePlayerAName" data-i18n="spieler1">Spieler 1 (Unten)</h3>
+            <div class="tournament-time-row">
+                <input type="number" id="tournamentGameAMin" min="0" max="180" value="10" class="tournament-time-input">
+                <span data-i18n="min">Min</span>
+                <input type="number" id="tournamentGameASec" min="0" max="59" value="0" class="tournament-time-input">
+                <span data-i18n="sek">Sek</span>
+            </div>
+        </div>
+        <div class="custom-player-box">
+            <h3 id="tournamentTimePlayerBName" data-i18n="spieler2">Spieler 2 (Oben)</h3>
+            <div class="tournament-time-row">
+                <input type="number" id="tournamentGameBMin" min="0" max="180" value="10" class="tournament-time-input">
+                <span data-i18n="min">Min</span>
+                <input type="number" id="tournamentGameBSec" min="0" max="59" value="0" class="tournament-time-input">
+                <span data-i18n="sek">Sek</span>
+            </div>
+        </div>
+        <button id="confirmTournamentTimeBtn" class="chess-btn small-chess-btn" data-i18n="starten">Starten</button>
+        <button id="cancelTournamentTimeBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
     </div>
 </div>
 
@@ -174,56 +485,103 @@
     <div class="menu-content settings-menu-content">
         <h2 data-i18n="einstellungenHeader">Einstellungen</h2>
 
-        <div class="setting-item">
-            <label for="volumeSlider" data-i18n="klickLautstaerke">Klick-Lautstärke: <span id="volumeValue">50%</span></label>
-            <input type="range" id="volumeSlider" min="0" max="100" value="50">
-            <button id="testSoundBtn" class="small-btn" data-i18n="tonTesten">Ton testen</button>
+        <div class="settings-section">
+            <h3 class="settings-section-title" data-i18n="einstellungenTon">Ton &amp; Feedback</h3>
+
+            <div class="settings-row">
+                <label for="soundPackSelect" data-i18n="soundPaket">Klang-Stil</label>
+                <select id="soundPackSelect" class="theme-select settings-select">
+                    <option value="standard" data-i18n="soundPackStandard">Klassisch (Standard)</option>
+                    <option value="wood" data-i18n="soundPackWood">Holz-Uhr</option>
+                    <option value="digital" data-i18n="soundPackDigital">Digital</option>
+                    <option value="tournament" data-i18n="soundPackTournament">Turnier</option>
+                </select>
+            </div>
+
+            <div class="settings-row settings-row-column">
+                <div class="settings-row-header">
+                    <label for="volumeSlider" data-i18n="klickLautstaerke">Klick-Lautstärke</label>
+                    <span id="volumeValue" class="settings-value">50%</span>
+                </div>
+                <div class="settings-slider-row">
+                    <input type="range" id="volumeSlider" min="0" max="100" value="50">
+                    <button id="testSoundBtn" class="small-btn settings-test-btn" data-i18n="tonTesten">Ton testen</button>
+                </div>
+            </div>
+
+            <div class="settings-row settings-row-column">
+                <div class="settings-row-header">
+                    <label for="tickVolumeSlider" data-i18n="tickLautstaerke">Tick-Lautstärke</label>
+                    <span id="tickVolumeValue" class="settings-value">50%</span>
+                </div>
+                <div class="settings-slider-row">
+                    <input type="range" id="tickVolumeSlider" min="0" max="100" value="50">
+                    <button id="testTickBtn" class="small-btn settings-test-btn" data-i18n="tickTesten">Tick testen</button>
+                </div>
+            </div>
+
+            <div class="settings-row">
+                <label for="lowTimeSoundToggle" data-i18n="zeitnotSignal">Zeitnot-Signal (letzte 10 Sek.)</label>
+                <label class="switch">
+                    <input type="checkbox" id="lowTimeSoundToggle" class="toggle-checkbox" checked>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-row">
+                <label for="vibrateToggle" data-i18n="vibrationsFeedback">Vibrations-Feedback</label>
+                <label class="switch">
+                    <input type="checkbox" id="vibrateToggle" class="toggle-checkbox" checked>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
         </div>
 
-        <div class="setting-item row-setting">
-            <label for="vibrateToggle" data-i18n="vibrationsFeedback">Vibrations-Feedback</label>
-            <label class="switch">
-                <input type="checkbox" id="vibrateToggle" class="toggle-checkbox" checked>
-                <span class="switch-slider"></span>
-            </label>
+        <div class="settings-section">
+            <h3 class="settings-section-title" data-i18n="einstellungenDarstellung">Darstellung</h3>
+
+            <div class="settings-row">
+                <label for="themeSelect" data-i18n="farbTheme">Farb-Theme</label>
+                <select id="themeSelect" class="theme-select settings-select">
+                    <option value="chess" data-i18n="themeChess">Chess.com Grün (Standard)</option>
+                    <option value="wood" data-i18n="themeWood">Klassisch Holz</option>
+                    <option value="amoled" data-i18n="themeAmoled">AMOLED Schwarz & Blau</option>
+                </select>
+            </div>
+
+            <div class="settings-row">
+                <label for="menuAnimationToggle" data-i18n="hintergrundAnimation">Schachfiguren-Animation</label>
+                <label class="switch">
+                    <input type="checkbox" id="menuAnimationToggle" class="toggle-checkbox" checked>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
         </div>
 
-        <div class="setting-item">
-            <label for="tickVolumeSlider" data-i18n="tickLautstaerke">Tick-Lautstärke: <span id="tickVolumeValue">50%</span></label>
-            <input type="range" id="tickVolumeSlider" min="0" max="100" value="50">
-            <button id="testTickBtn" class="small-btn" data-i18n="tickTesten">Tick testen</button>
+        <div class="settings-section">
+            <h3 class="settings-section-title" data-i18n="einstellungenSprache">Sprache</h3>
+
+            <div class="settings-row">
+                <label for="languageSelect" data-i18n="sprache">Sprache</label>
+                <select id="languageSelect" class="theme-select settings-select">
+                    <option value="auto" data-i18n="sprachAuto">Automatisch</option>
+                    <option value="de" data-i18n="sprachDe">Deutsch</option>
+                    <option value="en" data-i18n="sprachEn">Englisch</option>
+                </select>
+            </div>
         </div>
 
-        <div class="setting-item">
-            <label for="themeSelect" data-i18n="farbTheme">Farb-Theme</label>
-            <select id="themeSelect" class="theme-select">
-                <option value="chess" data-i18n="themeChess">Chess.com Grün (Standard)</option>
-                <option value="wood" data-i18n="themeWood">Klassisch Holz</option>
-                <option value="amoled" data-i18n="themeAmoled">AMOLED Schwarz & Blau</option>
-            </select>
+        <div class="settings-section">
+            <h3 class="settings-section-title" data-i18n="einstellungenDaten">Daten &amp; Backup</h3>
+            <p class="settings-hint" data-i18n="backupHint">Spieler, Historie, Turniere und Einstellungen als Datei sichern oder wiederherstellen.</p>
+            <div class="settings-backup-actions">
+                <button id="exportBackupBtn" class="secondary-btn small-btn" data-i18n="backupExportieren">Backup exportieren</button>
+                <button id="importBackupBtn" class="secondary-btn small-btn" data-i18n="backupImportieren">Backup importieren</button>
+                <input type="file" id="importBackupInput" accept="application/json,.json" style="display: none;">
+            </div>
         </div>
 
-        <div class="setting-item">
-            <label for="languageSelect" data-i18n="sprache">Sprache</label>
-            <select id="languageSelect" class="theme-select">
-                <option value="auto" data-i18n="sprachAuto">Automatisch</option>
-                <option value="de" data-i18n="sprachDe">Deutsch</option>
-                <option value="en" data-i18n="sprachEn">Englisch</option>
-            </select>
-        </div>
-
-        <div class="setting-item row-setting">
-            <label for="menuAnimationToggle" data-i18n="hintergrundAnimation">Schachfiguren-Animation</label>
-            <label class="switch">
-                <input type="checkbox" id="menuAnimationToggle" class="toggle-checkbox" checked>
-                <span class="switch-slider"></span>
-            </label>
-        </div>
-
-        <div class="setting-item">
-            <button id="fullscreenBtn" class="secondary-btn" data-i18n="vollbildUmschalten">Vollbild umschalten</button>
-        </div>
-
+        <button id="fullscreenBtn" class="secondary-btn settings-fullscreen-btn" data-i18n="vollbildUmschalten">Vollbild umschalten</button>
         <button id="backFromSettingsBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
@@ -241,12 +599,15 @@
         </div>
 
         <div id="eloSummaryBox" class="elo-summary-box" style="display: none;"></div>
+        <div id="moveReviewBox" class="move-review-box" style="display: none;"></div>
         <button id="closeResultBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
     </div>
 </div>
 
 <!-- Oberer Spieler (auf dem Kopf) -->
-<div id="player2" class="clock rotated" onclick="switchTurn(2)">
+<div id="player2" class="clock rotated" role="button" tabindex="0">
+    <span id="color2" class="color-indicator" style="display: none;"></span>
+    <span class="opponent-time"><span class="opponent-time-label" data-i18n="gegnerKurz">Gegner</span> <span id="oppTime2">10:00</span></span>
     <span id="label2" class="player-tag"></span>
     <span id="time2">10:00</span>
     <span id="moves2" class="move-counter"></span>
@@ -255,21 +616,34 @@
 <!-- Steuerleiste in der Mitte -->
 <div class="controls">
     <button id="backToMenuFromClockBtn" data-i18n="menu">Menü</button>
-    <button id="pauseBtn" onclick="togglePause()" data-i18n="pause">Pause</button>
-    <button onclick="resetGame()" data-i18n="reset">Reset</button>
+    <button id="pauseBtn" data-i18n="pause">Pause</button>
+    <button id="resetGameBtn" data-i18n="reset">Reset</button>
     <button id="openResultBtn" class="elo-result-btn" style="display: none;" data-i18n="ergebnis">Ergebnis</button>
     <button id="quickFullscreenBtn" title="Vollbild" data-i18n-title="vollbild">⛶</button>
 </div>
 
 <!-- Unterer Spieler -->
-<div id="player1" class="clock" onclick="switchTurn(1)">
+<div id="player1" class="clock" role="button" tabindex="0">
+    <span id="color1" class="color-indicator" style="display: none;"></span>
+    <span class="opponent-time"><span class="opponent-time-label" data-i18n="gegnerKurz">Gegner</span> <span id="oppTime1">10:00</span></span>
     <span id="label1" class="player-tag"></span>
     <span id="time1">10:00</span>
     <span id="moves1" class="move-counter"></span>
 </div>
 
-<script src="i18n.js"></script>
-<script src="script.js"></script>
+<!-- 5. Laufende Partie fortsetzen -->
+<div id="resumeGameModal" class="menu-overlay confirm-overlay" style="display: none;">
+    <div class="menu-content confirm-dialog">
+        <h2 data-i18n="laufendePartieTitel">Laufende Partie fortsetzen?</h2>
+        <p id="resumeGameInfo" class="confirm-text"></p>
+        <div class="confirm-actions">
+            <button id="resumeGameBtn" class="chess-btn small-chess-btn" data-i18n="laufendePartieFortsetzen">Fortsetzen</button>
+            <button id="discardResumeBtn" class="back-btn" data-i18n="laufendePartieVerwerfen">Verwerfen</button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js');

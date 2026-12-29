@@ -1,6 +1,6 @@
 {
-  "name": "chess-timer",
-  "short_name": "chess-timer",
+  "name": "Family Chess",
+  "short_name": "Family Chess",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#1e1e1e",

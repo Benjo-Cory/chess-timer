@@ -99,6 +99,7 @@ body,
 }
 
 .clock {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -112,12 +113,70 @@ body,
     transition: background-color 0.15s, color 0.15s;
 }
 
+.color-indicator {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: normal;
+    pointer-events: none;
+    user-select: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.color-indicator.white {
+    background: #ffffff;
+    color: #111111;
+}
+
+.color-indicator.black {
+    background: #111111;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.opponent-time {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.32);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 1.2;
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.opponent-time-label {
+    font-size: 11px;
+    font-weight: normal;
+    opacity: 0.8;
+}
+
 .rotated {
     transform: rotate(180deg);
 }
 
 .clock.active {
     background-color: var(--accent-color);
+    color: #ffffff;
+}
+
+.clock.low-time {
+    background-color: #f39c12;
     color: #ffffff;
 }
 
@@ -264,6 +323,26 @@ button:active {
     opacity: 0.9;
 }
 
+.elo-chart-box {
+    background: var(--bg-clock-inactive);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 8px;
+}
+
+#eloChartCanvas {
+    display: block;
+    width: 100%;
+    height: 150px;
+}
+
+.head-to-head {
+    text-align: center;
+    font-size: 12px;
+    opacity: 0.8;
+    padding: 2px 0;
+}
+
 .stat-row {
     display: flex;
     justify-content: space-between;
@@ -386,6 +465,11 @@ button:active {
 /* Längere Liste im Statistik-Menü */
 #playersList {
     max-height: 60vh;
+}
+
+/* Längere Liste im Personen-Menü */
+#addPlayersList {
+    max-height: 55vh;
 }
 
 .player-card {
@@ -667,6 +751,1369 @@ input[type="range"] {
 }
 
 .history-date {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+/* Mini-Turnier */
+.tournament-open-btn {
+    margin: 0 auto 14px auto;
+    display: block;
+}
+
+.tournament-elo-row {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+.tournament-player.selected {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+.tournament-schedule {
+    max-height: 42vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+
+.tournament-round-title {
+    font-size: 15px;
+    margin: 4px 0 0 0;
+    opacity: 0.85;
+}
+
+.tournament-match {
+    background: var(--bg-clock-inactive);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tournament-match-title {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.tournament-match-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tournament-result-btn,
+.tournament-play-btn {
+    padding: 6px 9px;
     font-size: 12px;
-    opacity: 0.6;
+    font-weight: bold;
+    background: var(--btn-secondary);
+}
+
+.tournament-play-btn {
+    background: var(--accent-color);
+}
+
+.tournament-match-done {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.tournament-standings {
+    background: var(--bg-clock-inactive);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 12px;
+    text-align: left;
+    overflow-x: auto;
+}
+
+.standings-heading {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.standings-table th,
+.standings-table td {
+    padding: 4px 5px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.standings-table th:first-child,
+.standings-table td:first-child,
+.standings-table th:nth-child(2),
+.standings-table td:nth-child(2) {
+    text-align: left;
+}
+
+.standings-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Turnierform & Spielzeit-Auswahl */
+.tournament-content {
+    max-width: 960px;
+}
+
+.tournament-name-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid #555;
+    background: #222;
+    color: #ffffff;
+    font-size: 15px;
+}
+
+.tournament-option-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+.tournament-option-label {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.tournament-choice-group {
+    display: flex;
+    gap: 6px;
+}
+
+.tournament-choice-btn {
+    flex: 1;
+    background: var(--bg-clock-inactive);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tournament-choice-btn.selected {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.tournament-time-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.tournament-time-input {
+    width: 64px;
+    text-align: center;
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid #555;
+    background: #222;
+    color: #ffffff;
+    font-size: 15px;
+}
+
+.tournament-hint {
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+.tournament-info {
+    font-size: 12px;
+    opacity: 0.75;
+    margin-bottom: 8px;
+}
+
+/* Turnier-Menüs: bei hohem Inhalt von oben scrollbar statt oben abgeschnitten */
+#tournamentMenu,
+#tournamentArchiveModal,
+#settingsMenu {
+    align-items: flex-start;
+}
+
+#tournamentMenu > .menu-content,
+#tournamentArchiveModal > .menu-content,
+#settingsMenu > .menu-content {
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+/* K.-o.-Turnierbaum */
+.tournament-bracket {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 4px 16px;
+    text-align: left;
+}
+
+.bracket-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: visible;
+}
+
+.bracket-connector {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.38);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.bracket-round {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    width: 190px;
+    min-width: 190px;
+}
+
+.bracket-round-title {
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    opacity: 0.85;
+    margin-bottom: 10px;
+    white-space: nowrap;
+}
+
+.bracket-matches {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.bracket-slot {
+    flex: 1 1 0;
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    padding: 5px 0;
+    box-sizing: border-box;
+}
+
+.bracket-match {
+    width: 100%;
+    min-height: 68px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    background: var(--bg-clock-inactive);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.bracket-player {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+}
+
+.bracket-player + .bracket-player {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bracket-player-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bracket-player.tbd {
+    opacity: 0.5;
+    font-style: italic;
+}
+
+.bracket-player.winner {
+    background: var(--accent-color);
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.bracket-score {
+    font-weight: bold;
+}
+
+.bracket-bye-note {
+    font-size: 11px;
+    opacity: 0.65;
+    text-align: center;
+    padding: 3px 5px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bracket-date {
+    font-size: 11px;
+    opacity: 0.7;
+    text-align: center;
+    padding: 3px 5px 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+}
+
+.bracket-match.bye .bracket-player {
+    opacity: 0.85;
+}
+
+/* Gewinner-Animation Turnier */
+.winner-overlay {
+    overflow: hidden;
+}
+
+.winner-confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.confetti-piece {
+    position: absolute;
+    top: -24px;
+    border-radius: 2px;
+    opacity: 0.9;
+    animation-name: confettiFall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(var(--confetti-drift, 0px), 110vh, 0) rotate(var(--confetti-spin, 720deg));
+        opacity: 0.85;
+    }
+}
+
+.winner-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 28px 34px;
+    border-radius: 20px;
+    background: var(--bg-clock-inactive, #1e1e1e);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    animation: winnerPop 0.55s cubic-bezier(0.17, 0.89, 0.32, 1.28) both;
+    text-align: center;
+    max-width: 90vw;
+}
+
+.winner-trophy {
+    font-size: 84px;
+    line-height: 1;
+    animation: trophyFloat 1.1s ease-in-out infinite alternate;
+}
+
+.winner-content h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+@keyframes winnerPop {
+    0% {
+        transform: scale(0.6) translateY(30px);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes trophyFloat {
+    from {
+        transform: translateY(0) rotate(-4deg) scale(1);
+    }
+    to {
+        transform: translateY(-10px) rotate(4deg) scale(1.06);
+    }
+}
+
+/* Turnier-Einträge in der Historie & Partie-Details */
+.history-tournament-item {
+    cursor: pointer;
+    border: 1px solid var(--accent-color);
+}
+
+.history-tournament-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.history-tournament-status {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.bracket-match.clickable,
+.archive-match-row.clickable {
+    cursor: pointer;
+}
+
+.bracket-match.clickable:hover,
+.archive-match-row.clickable:hover {
+    border-color: var(--accent-color);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.match-detail-player-label {
+    margin-top: 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.match-detail-players {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.match-detail-player-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-clock-inactive);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.match-detail-player-btn:hover:not(:disabled) {
+    border-color: var(--accent-color);
+}
+
+.match-detail-arrow {
+    opacity: 0.7;
+    font-size: 18px;
+}
+
+/* Aufgeräumtes Einstellungs-Menü */
+.settings-menu-content {
+    max-width: 460px;
+}
+
+.settings-section {
+    background: var(--bg-clock-inactive);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.settings-section-title {
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    opacity: 0.65;
+    margin-bottom: 4px;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    font-size: 15px;
+}
+
+.settings-row + .settings-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.settings-row-column {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.settings-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-value {
+    font-size: 13px;
+    font-weight: bold;
+    opacity: 0.9;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px 8px;
+    border-radius: 999px;
+    min-width: 48px;
+    text-align: center;
+}
+
+.settings-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-slider-row input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.settings-slider-row input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.settings-slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: var(--accent-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    box-sizing: border-box;
+}
+
+.settings-slider-row input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.settings-slider-row input[type="range"]::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent-color);
+}
+
+.settings-slider-row input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: var(--accent-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    box-sizing: border-box;
+}
+
+.settings-slider-row input[type="range"]:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.settings-test-btn {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 7px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.settings-select {
+    width: auto;
+    min-width: 170px;
+    max-width: 62%;
+    padding: 8px 10px;
+    font-size: 14px;
+    background: var(--bg-main);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    text-align: left;
+}
+
+.settings-fullscreen-btn {
+    width: 100%;
+    margin: 0 0 4px;
+}
+
+/* Kästchen-Muster auf schmalen Bildschirmen (Handy) zentrieren */
+@media (max-width: 768px) {
+    body,
+    .menu-overlay {
+        background-position:
+            calc(50% - 80px) calc(50% - 80px),
+            calc(50% + 80px) calc(50% + 80px);
+    }
+
+    #mainMenu {
+        background-position: center;
+    }
+}
+
+/* Aufgeräumtes Spielen-Menü */
+.play-menu-content {
+    max-width: 420px;
+}
+
+.play-tournament-btn {
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 12px 16px;
+    font-size: 16px;
+}
+
+.play-section {
+    background: var(--bg-clock-inactive);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.play-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.play-section-title {
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    opacity: 0.65;
+    margin: 0 0 8px;
+}
+
+.play-section-header .play-section-title {
+    margin: 0;
+}
+
+.play-menu-content .player-select-group {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 0;
+    border-radius: 0;
+    gap: 10px;
+}
+
+.play-menu-content .player-select-row {
+    font-size: 14px;
+    gap: 10px;
+}
+
+.play-menu-content .select-person-btn {
+    min-width: 0;
+    max-width: 58%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 8px 12px;
+    background: var(--bg-main);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.play-menu-content .head-to-head {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.play-menu-content .time-options-group {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 0;
+}
+
+.play-menu-content .time-option {
+    padding: 10px 4px;
+    font-size: 14px;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.play-menu-content .gear-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    border-radius: 8px;
+    background: var(--bg-main);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    flex-shrink: 0;
+}
+
+.play-menu-content .gear-btn.selected {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.play-menu-content .custom-info {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.play-start-btn {
+    display: block;
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 13px 16px;
+    font-size: 19px;
+}
+
+.play-menu-content .back-btn {
+    margin-top: 12px;
+}
+
+/* Fischer-Inkrement im Spielen-Menü */
+.play-increment-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 14px;
+}
+
+.play-increment-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+.play-increment-input {
+    width: 54px;
+    padding: 5px 6px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    background: var(--bg-main);
+    color: #ffffff;
+    font-size: 14px;
+    text-align: center;
+}
+
+.play-increment-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Fischer-Inkrement im Turnier-Setup */
+.tournament-increment-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+/* Spieler bearbeiten */
+.edit-player-btn {
+    background: var(--accent-color);
+    padding: 6px 10px;
+    font-size: 13px;
+    margin-left: 8px;
+}
+
+#editPlayerModal .menu-content {
+    max-width: 340px;
+    background: var(--bg-clock-inactive);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+#editPlayerModal .add-player-box {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.edit-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.edit-checkbox-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+}
+
+/* Daten & Backup im Einstellungs-Menü */
+.settings-hint {
+    font-size: 13px;
+    opacity: 0.75;
+    line-height: 1.4;
+    margin: 4px 0 12px;
+}
+
+.settings-backup-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.settings-backup-actions .small-btn {
+    width: 100%;
+    margin: 0;
+}
+
+/* ===== Statistik-, Filter- und Elo-Verlauf-Erweiterungen ===== */
+.stats-menu-content {
+    max-width: 440px;
+}
+
+.stats-menu-content .profile-stats-box {
+    text-align: left;
+}
+
+.stats-subheading {
+    font-size: 13px;
+    font-weight: bold;
+    opacity: 0.8;
+    margin: 10px 0 2px;
+    text-align: left;
+}
+
+.stats-empty-note {
+    text-align: left;
+    margin: 4px 0;
+}
+
+.ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    text-align: left;
+}
+
+.ranking-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-clock-inactive);
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 15px;
+}
+
+.ranking-position {
+    font-weight: bold;
+    opacity: 0.75;
+    min-width: 26px;
+}
+
+.ranking-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ranking-stats {
+    font-size: 11px;
+    opacity: 0.75;
+    white-space: nowrap;
+}
+
+.elo-chart-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+    text-align: left;
+}
+
+.elo-chart-control {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.elo-chart-control select {
+    width: 100%;
+    padding: 7px 8px;
+    font-size: 13px;
+}
+
+.history-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+.history-filter-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    background: var(--bg-clock-inactive);
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.history-filter-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+}
+
+.history-filter-player {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    flex: 1;
+    min-width: 160px;
+}
+
+.history-filter-player select {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 8px;
+    font-size: 13px;
+}
+
+.history-list {
+    max-height: 58vh;
+}
+
+.history-item {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 10px 10px 14px;
+}
+
+.history-item-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.history-delete-btn {
+    background: transparent;
+    color: #ef9a9a;
+    border: 1px solid rgba(239, 83, 80, 0.45);
+    padding: 6px 8px;
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 15px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.history-delete-btn:hover,
+.history-delete-btn:focus-visible {
+    background: rgba(229, 57, 53, 0.2);
+    border-color: #ef5350;
+}
+
+/* ===== Fokus-Sichtbarkeit & Tastaturbedienung ===== */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
+.clock:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: -4px;
+}
+
+button,
+select,
+.player-card,
+[role="button"] {
+    touch-action: manipulation;
+}
+
+/* ===== Gr��ere Touch-Ziele auf dem Handy ===== */
+@media (max-width: 600px), (pointer: coarse) {
+    button,
+    select,
+    .player-card,
+    .player-card-btn,
+    .history-item,
+    .ranking-row {
+        min-height: 44px;
+    }
+
+    .controls button {
+        min-height: 44px;
+        padding: 10px 8px;
+    }
+
+    .time-option,
+    .tournament-choice-btn,
+    .tournament-result-btn,
+    .tournament-play-btn,
+    .delete-player-btn,
+    .edit-player-btn,
+    .history-delete-btn,
+    .gear-btn {
+        min-height: 44px;
+    }
+
+    .delete-player-btn,
+    .edit-player-btn,
+    .history-delete-btn,
+    .gear-btn {
+        min-width: 44px;
+    }
+
+    .toggle-checkbox + .switch-slider {
+        min-width: 48px;
+        min-height: 28px;
+    }
+}
+
+/* ===== Reduced Motion: Animationen und Konfetti ausschalten ===== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .winner-confetti,
+    .confetti-piece {
+        display: none !important;
+    }
+
+    #mainMenuCanvas {
+        display: none !important;
+    }
+
+    #mainMenu.menu-anim-enabled {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='%23ffffff' fill-opacity='0.06' font-family='Segoe UI Symbol, DejaVu Sans, Arial Unicode MS, sans-serif' text-anchor='middle'%3E%3Ctext x='40' y='70' font-size='64'%3E%E2%99%9E%3C/text%3E%3Ctext x='180' y='55' font-size='44'%3E%E2%99%9F%3C/text%3E%3Ctext x='320' y='95' font-size='72'%3E%E2%99%9C%3C/text%3E%3C/g%3E%3C/svg%3E");
+    }
+}
+
+/* ===== Statistik-Unternavigation ===== */
+.stats-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0 4px;
+}
+
+.stats-nav-btn {
+    width: 100%;
+    background: var(--btn-secondary);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.stats-nav-btn:hover,
+.stats-nav-btn:focus-visible {
+    background: var(--accent-color);
+}
+
+/* ===== Zeit-Analyse pro Zug (Ergebnis-Fenster) ===== */
+.move-review-box {
+    background: var(--bg-clock-inactive);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 12px 0;
+    text-align: left;
+}
+
+.move-review-box .stats-subheading {
+    margin-top: 0;
+}
+
+.move-review-box .stat-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+/* ===== Minispiele: Brett-Koordinaten-Trainer ===== */
+.coords-trainer-content {
+    max-width: 440px;
+}
+
+.coords-target {
+    font-size: 46px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    line-height: 1.15;
+    min-height: 54px;
+    margin: 4px 0 10px;
+    text-align: center;
+    color: var(--accent-hover);
+    font-variant-numeric: tabular-nums;
+}
+
+.coords-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.coords-stat {
+    background: var(--bg-clock-inactive);
+    border-radius: 8px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+}
+
+.coords-stat span {
+    opacity: 0.75;
+}
+
+.coords-stat strong {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.coords-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    width: 100%;
+    max-width: 384px;
+    aspect-ratio: 1 / 1;
+    margin: 8px auto 14px;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.coords-square {
+    border: none;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.coords-square.light {
+    background: #f0d9b5;
+}
+
+.coords-square.dark {
+    background: #b58863;
+}
+
+.coords-square:hover {
+    filter: brightness(1.08);
+}
+
+.coords-square:focus-visible {
+    outline: 3px solid var(--accent-hover);
+    outline-offset: -3px;
+    z-index: 1;
+}
+
+.coords-square.correct {
+    background: #7bc86c;
+}
+
+.coords-square.wrong {
+    background: #e53935;
+}
+
+/* ===== Münzwurf / Wer spielt Weiß? (Spielen-Menü) ===== */
+.cointoss-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+}
+
+.cointoss-btn {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.cointoss-skip-btn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    opacity: 0.75;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 8px 4px;
+    white-space: nowrap;
+}
+
+.cointoss-skip-btn:hover {
+    opacity: 1;
+}
+
+.cointoss-result {
+    margin: -4px 0 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg-clock-inactive);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+    font-weight: bold;
+    font-size: 14px;
+    color: var(--accent-hover);
+}
+
+/* ===== Profilbilder (Personen erstellen/bearbeiten und Anzeige) ===== */
+.avatar-upload {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+.avatar-preview {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--accent-color);
+    background: var(--bg-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatar-upload-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+
+.player-avatar-img {
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+    margin-right: 6px;
+    display: inline-block;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: var(--bg-main);
 }
