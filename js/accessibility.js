@@ -61,7 +61,7 @@ function getFocusable(root) {
 
 function focusOverlay(el) {
     if (!el) return;
-    const preferredId = PREFERRED_INITIAL_FOCUS[el.id];
+    const preferredId = PREFERRED_INITIAL_FOCUS[el.id] || el.dataset.preferredFocus || null;
     const preferred = preferredId ? document.getElementById(preferredId) : null;
     const target = preferred || getFocusable(el)[0] || el;
     if (target === el && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');

@@ -1,7 +1,7 @@
 // Schachuhr: Zeitmessung, Zugwechsel, Persistenz und Fortsetzen nach Reload
 
 import { state, GAME_STATE_KEY } from './state.js';
-import { getPlayerById, formatClockTime, formatPlayerName, playerNameHtml } from './core.js';
+import { getPlayerById, formatClockTime, formatPlayerName, playerNameWithStreakHtml } from './core.js';
 import { triggerFeedback, playTickSound, playLowTimeSound } from './audio.js';
 import { hooks } from './hooks.js';
 import { t } from '../i18n.js';
@@ -60,8 +60,19 @@ export function updateDisplay() {
 
     const label1 = document.getElementById('label1');
     const label2 = document.getElementById('label2');
-    if (label1) label1.innerHTML = p1Obj ? `${playerNameHtml(p1Obj)} (${p1Obj.elo})` : '';
-    if (label2) label2.innerHTML = p2Obj ? `${playerNameHtml(p2Obj)} (${p2Obj.elo})` : '';
+    if (label1) label1.innerHTML = p1Obj ? `${playerNameWithStreakHtml(p1Obj)} (${p1Obj.elo})` : '';
+    if (label2) label2.innerHTML = p2Obj ? `${playerNameWithStreakHtml(p2Obj)} (${p2Obj.elo})` : '';
+
+    const resignBtn1 = document.getElementById('resignP1Btn');
+    const resignBtn2 = document.getElementById('resignP2Btn');
+    const resignLabel1 = p1Obj ? t('aufgebenFuer', { name: formatPlayerName(p1Obj) }) : t('aufgeben');
+    const resignLabel2 = p2Obj ? t('aufgebenFuer', { name: formatPlayerName(p2Obj) }) : t('aufgeben');
+    if (resignBtn1 && resignBtn1.getAttribute('aria-label') !== resignLabel1) {
+        resignBtn1.setAttribute('aria-label', resignLabel1);
+    }
+    if (resignBtn2 && resignBtn2.getAttribute('aria-label') !== resignLabel2) {
+        resignBtn2.setAttribute('aria-label', resignLabel2);
+    }
 
     const openResultBtn = document.getElementById('openResultBtn');
     if (openResultBtn) openResultBtn.style.display = 'inline-block';
@@ -335,8 +346,14 @@ function discardSavedGame() {
 
 function bindClock(el, slot) {
     if (!el) return;
-    el.addEventListener('click', () => switchTurn(slot));
+    el.addEventListener('click', (e) => {
+        // Aufgeben-Button auf der Uhr ist kein Zug
+        if (e.target && e.target.closest && e.target.closest('.resign-btn')) return;
+        switchTurn(slot);
+    });
     el.addEventListener('keydown', (e) => {
+        // Tastendrücke auf dem Aufgeben-Button nicht als Zug werten
+        if (e.target !== el) return;
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             switchTurn(slot);

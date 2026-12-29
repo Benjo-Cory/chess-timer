@@ -591,6 +591,7 @@
     <div class="menu-content">
         <h2 data-i18n="partieBeenden">Partie beenden</h2>
         <p class="menu-label" data-i18n="werHatGewonnen">Wer hat gewonnen?</p>
+        <p id="resignHint" class="resign-hint" style="display: none;"></p>
 
         <div id="resultButtonsGroup" class="result-btn-group">
             <button id="winP1Btn" class="chess-btn result-btn" data-i18n="p1Gewinnt">Spieler 1 gewinnt</button>
@@ -611,6 +612,7 @@
     <span id="label2" class="player-tag"></span>
     <span id="time2">10:00</span>
     <span id="moves2" class="move-counter"></span>
+    <button type="button" id="resignP2Btn" class="resign-btn" title="Ich gebe auf" data-i18n-title="aufgeben" aria-label="Ich gebe auf">🏳️</button>
 </div>
 
 <!-- Steuerleiste in der Mitte -->
@@ -629,6 +631,7 @@
     <span id="label1" class="player-tag"></span>
     <span id="time1">10:00</span>
     <span id="moves1" class="move-counter"></span>
+    <button type="button" id="resignP1Btn" class="resign-btn" title="Ich gebe auf" data-i18n-title="aufgeben" aria-label="Ich gebe auf">🏳️</button>
 </div>
 
 <!-- 5. Laufende Partie fortsetzen -->

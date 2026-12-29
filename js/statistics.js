@@ -1,7 +1,7 @@
 // Globale Statistik-Ansicht: Farb-Siegquote, Dauer, Elo-Rangliste, Turnier-Statistik
 
 import { state } from './state.js';
-import { escapeHtml, formatDuration, formatPlayerStats, playerNameHtml, getPlayerById } from './core.js';
+import { escapeHtml, formatDuration, formatPlayerStats, playerNameHtml, playerNameWithStreakHtml, getPlayerById } from './core.js';
 import {
     computeColorStats,
     computeAverageDuration,
@@ -49,7 +49,7 @@ export function renderGlobalStatistics() {
                 const fullPlayer = getPlayerById(p.id) || p;
                 row.innerHTML = `
                     <span class="ranking-position">#${p.rank}</span>
-                    <span class="ranking-name">${playerNameHtml(fullPlayer)}</span>
+                    <span class="ranking-name">${playerNameWithStreakHtml(fullPlayer)}</span>
                     <span class="ranking-stats">${escapeHtml(formatPlayerStats(p))}</span>
                     <span class="player-elo-badge">${p.elo} Elo</span>
                 `;

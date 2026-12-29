@@ -76,7 +76,41 @@ function renderMoveReview() {
     box.style.display = 'block';
 }
 
-export function openResultModal() {
+// Hebt bei einer Aufgabe den Sieg-Button des Gegners hervor und setzt den Hinweis
+function setPreselectedWinner(slot, p1, p2) {
+    const resultIds = ['winP1Btn', 'winP2Btn', 'drawBtn'];
+    resultIds.forEach(id => document.getElementById(id)?.classList.remove('preselected'));
+
+    const modal = document.getElementById('resultModal');
+    const hint = document.getElementById('resignHint');
+    const targetId = slot === 'p1' ? 'winP1Btn' : slot === 'p2' ? 'winP2Btn' : null;
+    const target = targetId ? document.getElementById(targetId) : null;
+
+    if (!target) {
+        if (hint) {
+            hint.style.display = 'none';
+            hint.textContent = '';
+        }
+        if (modal) delete modal.dataset.preferredFocus;
+        return;
+    }
+
+    target.classList.add('preselected');
+    if (modal) modal.dataset.preferredFocus = targetId;
+    if (hint) {
+        const winnerName = slot === 'p1'
+            ? (p1 ? formatPlayerName(p1) : t('gastUnten'))
+            : (p2 ? formatPlayerName(p2) : t('gastOben'));
+        hint.textContent = t('aufgebenHinweis', { name: winnerName });
+        hint.style.display = 'block';
+    }
+}
+
+export function openResultModal(options = {}) {
+    const presetWinner = options && (options.presetWinner === 'p1' || options.presetWinner === 'p2')
+        ? options.presetWinner
+        : null;
+
     if (state.activePlayer && !state.isPaused) {
         togglePause();
     }
@@ -98,6 +132,7 @@ export function openResultModal() {
         document.getElementById('eloSummaryBox').style.display = 'none';
         document.getElementById('closeResultBtn').textContent = t('abbrechen');
     }
+    setPreselectedWinner(state.matchScored ? null : presetWinner, p1, p2);
 
     renderMoveReview();
     document.getElementById('resultModal').style.display = 'flex';
@@ -206,10 +241,20 @@ export function initResults() {
     hooks.openResultModal = openResultModal;
     hooks.refreshResultReview = renderMoveReview;
 
-    document.getElementById('openResultBtn')?.addEventListener('click', openResultModal);
+    document.getElementById('openResultBtn')?.addEventListener('click', () => openResultModal());
     document.getElementById('winP1Btn')?.addEventListener('click', () => processMatchResult(1));
     document.getElementById('winP2Btn')?.addEventListener('click', () => processMatchResult(0));
     document.getElementById('drawBtn')?.addEventListener('click', () => processMatchResult(0.5));
+
+    // Aufgabe über die Flagge auf der eigenen Uhr: Gegner ist als Sieger vorgewählt
+    [['resignP1Btn', 'p2'], ['resignP2Btn', 'p1']].forEach(([btnId, presetWinner]) => {
+        document.getElementById(btnId)?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.matchScored) return;
+            if (document.getElementById('resultModal')?.style.display === 'flex') return;
+            openResultModal({ presetWinner });
+        });
+    });
 
     document.getElementById('closeResultBtn')?.addEventListener('click', () => {
         document.getElementById('resultModal').style.display = 'none';

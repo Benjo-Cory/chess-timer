@@ -2,6 +2,7 @@
 
 import { state } from './state.js';
 import { normalizeAvatarImage } from './logic/avatars.js';
+import { getWinStreak, formatStreakBadge } from './logic/streak.js';
 import { t, getEffectiveLanguage } from '../i18n.js';
 
 let idCounter = 0;
@@ -77,6 +78,17 @@ export function playerNameHtml(p) {
     const avatar = getPlayerAvatarImage(p);
     const avatarHtml = avatar ? `<img class="player-avatar-img" src="${avatar}" alt="" aria-hidden="true">` : '';
     return `${avatarHtml}${escapeHtml(p.name)}`;
+}
+
+// Name mit Profilbild und Sieges-Serien-Flamme (ab 3 Siegen in Folge)
+export function playerNameWithStreakHtml(p) {
+    if (!p) return '';
+    const base = playerNameHtml(p);
+    const streak = getWinStreak(state.matchHistory, p);
+    const badge = formatStreakBadge(streak);
+    if (!badge) return base;
+    const title = escapeHtml(t('siegesSerieTooltip', { count: streak }));
+    return `${base} <span class="streak-badge" title="${title}" aria-label="${title}">${escapeHtml(badge)}</span>`;
 }
 
 export function formatSigned(n) {

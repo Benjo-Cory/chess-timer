@@ -199,6 +199,58 @@ body,
     opacity: 0.85;
 }
 
+/* Aufgeben-Flagge auf jeder Uhr */
+.resign-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    color: #111111;
+}
+
+.resign-btn:hover {
+    background-color: #f1f1f1;
+}
+
+.resign-btn:active {
+    transform: scale(0.94);
+    opacity: 1;
+}
+
+.resign-btn:focus-visible {
+    outline: 3px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
+/* Sieges-Serien-Flamme hinter dem Namen (ab 3 Siegen in Folge) */
+.streak-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #ffd180;
+    font-size: 0.78em;
+    font-weight: bold;
+    line-height: 1.25;
+    white-space: nowrap;
+    vertical-align: middle;
+    text-shadow: none;
+}
+
 .controls {
     display: flex;
     justify-content: space-around;
@@ -692,6 +744,35 @@ input[type="range"] {
     padding: 14px;
     font-size: 18px;
     margin: 0;
+}
+
+/* Voreingestellter Sieger nach Aufgabe über die Flagge */
+.result-btn.preselected {
+    outline: 3px solid #ffd54f;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(255, 213, 79, 0.22);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .result-btn.preselected {
+        animation: resultPreselectPulse 1.4s ease-in-out infinite;
+    }
+}
+
+@keyframes resultPreselectPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(255, 213, 79, 0.22); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 213, 79, 0.05); }
+}
+
+.resign-hint {
+    margin: -4px 0 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 213, 79, 0.14);
+    border: 1px solid rgba(255, 213, 79, 0.5);
+    color: #ffe082;
+    font-size: 14px;
+    line-height: 1.35;
 }
 
 .elo-summary-box {

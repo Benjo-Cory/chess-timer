@@ -262,6 +262,10 @@ const translations = {
     profilbildEntfernen: "Entfernen",
     profilbildVorschau: "Profilbild",
     bildUngueltig: "Bitte eine gültige Bilddatei wählen.",
+    aufgeben: "Ich gebe auf",
+    aufgebenFuer: "{name} gibt auf",
+    aufgebenHinweis: "Aufgabe: {name} gewinnt – bitte bestätigen.",
+    siegesSerieTooltip: "{count} Siege in Folge",
   },
   en: {
     pageTitle: "Family Chess",
@@ -524,6 +528,10 @@ const translations = {
     profilbildEntfernen: "Remove",
     profilbildVorschau: "Profile picture",
     bildUngueltig: "Please choose a valid image file.",
+    aufgeben: "I resign",
+    aufgebenFuer: "{name} resigns",
+    aufgebenHinweis: "Resignation: {name} wins – please confirm.",
+    siegesSerieTooltip: "{count} wins in a row",
   },
 };
 
