@@ -1,11 +1,16 @@
+import { hooks } from './js/hooks.js';
+
 const translations = {
   de: {
-    appTitle: "Schachuhr",
+    pageTitle: "Family Chess",
+    appTitle: "Family Chess",
     hauptmenu: "Hauptmenü",
     spielen: "Spielen",
     einstellungen: "Einstellungen",
     personen: "Personen",
     spielenHeader: "Spielen",
+    spielenSpieler: "Spieler",
+    spielenSpielzeit: "Spielzeit",
     zeitWahlen: "Spielzeit wählen",
     spieler1Unten: "Spieler 1 (Unten):",
     spieler2Oben: "Spieler 2 (Oben):",
@@ -44,11 +49,67 @@ const translations = {
     statistik: "Statistik",
     zurueck: "Zurück",
     eloLabel: "Elo-Wertung",
+    eloVerlauf: "Elo-Verlauf",
+    eloVerlaufLeer: "Noch keine gewerteten Partien.",
+    headToHead: "Bilanz: {wins} Siege – {draws} Remis – {losses} Niederlagen",
     siege: "Siege",
     remisLabel: "Remis",
     niederlagen: "Niederlagen",
     partienGesamt: "Partien gesamt",
     siegquote: "Siegquote",
+    gegnerKurz: "Gegner",
+    turnier: "🏆 Turnier",
+    miniTurnier: "Mini-Turnier",
+    turnierSpielerWaehlen: "Wähle 3 bis 12 Spieler aus",
+    turnierAuswahlCount: "Ausgewählt: {count} / 12",
+    turnierEloRechnung: "Elo-Rechnung",
+    turnierFormat: "Turnierform",
+    formatRoundRobin: "Jeder gegen jeden",
+    formatKnockout: "K.-o.-Baum",
+    turnierZeit: "Spielzeit",
+    zeitGleich: "Gleiche Zeit für alle Spiele",
+    zeitProSpiel: "Benutzerdefiniert pro Spiel",
+    zeitWirdAbgefragt: "Die Zeit wird vor jedem Spiel für beide Spieler abgefragt.",
+    turnierZeitFuerSpiel: "Zeit für dieses Spiel",
+    turnierZeitAnzeige: "Spielzeit: {time}",
+    starten: "Starten",
+    turnierBaum: "Turnierbaum",
+    achtelfinale: "Achtelfinale",
+    viertelfinale: "Viertelfinale",
+    halbfinale: "Halbfinale",
+    finale: "Finale",
+    freilos: "Freilos",
+    offen: "offen",
+    turnierSieger: "🏆 Sieger: {name}",
+    turnierGewinnerTitel: "{name} gewinnt das Turnier!",
+    turnierGewinnerGlueckwunsch: "Herzlichen Glückwunsch!",
+    schliessen: "Schließen",
+    historyTournamentTitle: "🏆 Turnier – {format} · {count} Spieler",
+    historyTournamentNamed: "🏆 {name} – {format} · {count} Spieler",
+    historyTournamentWinner: "Sieger: {name}",
+    tournamentRunning: "Läuft noch",
+    matchDetailNoElo: "Ohne Elo-Wertung",
+    matchDetailWinner: "Sieger",
+    turnierName: "Turniername",
+    turnierNameOptional: "Name (optional)",
+    matchDetailDraw: "Remis",
+    eloAenderung: "Elo-Änderung",
+    datumLabel: "Datum",
+    spielerProfilOeffnen: "Spieler antippen für das Profil",
+    turnierErstellen: "Turnier erstellen",
+    neuesTurnier: "Neues Turnier",
+    turnierZuWenigSpieler: "Mindestens 3 gespeicherte Spieler nötig.",
+    rundenLabel: "Runde {n}",
+    turnierSieg: "{name} gewinnt",
+    turnierRemis: "Remis",
+    mitUhrSpielen: "▶ Mit Uhr spielen",
+    abschlusstabelle: "Abschlusstabelle",
+    tabelle: "Tabelle",
+    turnierSpielerCol: "Spieler",
+    turnierPunkte: "Pkt",
+    siegKurz: "S",
+    remisKurz: "U",
+    niederlageKurz: "N",
     gastUnten: "Gast (Unten)",
     gastOben: "Gast (Oben)",
     matchSaved: "Spiel gespeichert",
@@ -61,18 +122,49 @@ const translations = {
     nameEingeben: "Name eingeben",
     passwortOptional: "Passwort (optional)",
     hinzufuegen: "Hinzufügen",
+    spielerBearbeiten: "Spieler bearbeiten",
+    bearbeiten: "Bearbeiten",
+    speichern: "Speichern",
+    neuesPasswortOptional: "Neues Passwort (optional)",
+    passwortEntfernen: "Passwort entfernen",
+    eloNichtAenderbar: "Elo: {elo} (wird nur durch gewertete Partien geändert)",
     keinePersonen: "Noch keine Personen hinzugefügt.",
     wirklichLoeschen: "Möchtest du {name} wirklich löschen?",
     loeschen: "Löschen",
     passwortLoeschen: "Passwort für {name} eingeben, um das Profil zu löschen:",
     passwortFuer: "Passwort für {name}",
     einstellungenHeader: "Einstellungen",
+    einstellungenTon: "Ton & Feedback",
+    einstellungenDarstellung: "Darstellung",
+    einstellungenSprache: "Sprache",
     hintergrundAnimation: "Schachfiguren-Animation",
-    klickLautstaerke: "Klick-Lautstärke:",
+    klickLautstaerke: "Klick-Lautstärke",
     tonTesten: "Ton testen",
+    soundPaket: "Klang-Stil",
+    soundPackStandard: "Klassisch (Standard)",
+    soundPackWood: "Holz-Uhr",
+    soundPackDigital: "Digital",
+    soundPackTournament: "Turnier",
     vibrationsFeedback: "Vibrations-Feedback",
-    tickLautstaerke: "Tick-Lautstärke:",
+    tickLautstaerke: "Tick-Lautstärke",
     tickTesten: "Tick testen",
+    zeitnotSignal: "Zeitnot-Signal (letzte 10 Sek.)",
+    fischerInkrement: "Fischer-Inkrement",
+    inkrementSekProZug: "Sek pro Zug",
+    inkrementInfo: "Fischer-Inkrement: +{sec} Sek. pro Zug",
+    inkrementKurz: " | +{sec}s pro Zug",
+    turnierInkrementAnzeige: "Inkrement: +{sec} Sek. pro Zug",
+    einstellungenDaten: "Daten & Backup",
+    backupHint: "Spieler, Historie, Turniere und Einstellungen als Datei sichern oder wiederherstellen.",
+    backupExportieren: "Backup exportieren",
+    backupImportieren: "Backup importieren",
+    backupImportBestaetigen: "Alle vorhandenen Daten (Spieler, Historie, Turniere, Einstellungen) werden durch das Backup ersetzt. Fortfahren?",
+    backupImportErfolg: "Backup importiert. Die Seite wird neu geladen.",
+    backupUngueltig: "Ungültige Backup-Datei.",
+    laufendePartieTitel: "Laufende Partie fortsetzen?",
+    laufendePartieInfo: "{p1} {time1} vs. {p2} {time2}",
+    laufendePartieFortsetzen: "Fortsetzen",
+    laufendePartieVerwerfen: "Verwerfen",
     farbTheme: "Farb-Theme",
     themeChess: "Chess.com Grün (Standard)",
     themeWood: "Klassisch Holz",
@@ -101,14 +193,78 @@ const translations = {
     vollbildNichtUnterstützt: "Vollbild wird von diesem Browser nicht unterstützt.",
     uhr: "Uhr",
     abbrechen: "Abbrechen",
+    gesamtstatistik: "Gesamtstatistik",
+    spielerprofile: "Spielerprofile",
+    siegquoteNachFarbe: "Siegquote nach Farbe",
+    farbeWeiss: "Weiß",
+    farbeSchwarz: "Schwarz",
+    keineFarbdaten: "Noch keine Partien mit Farbzuordnung.",
+    durchschnittlichePartiedauer: "Durchschnittliche Partiedauer",
+    dauerMitAnzahl: "{duration} ({count} Partien)",
+    keineDauerDaten: "Noch keine Dauer erfasst",
+    eloRangliste: "Elo-Rangliste",
+    turnierStatistik: "Turnier-Statistik",
+    keineTurnierStatistik: "Noch keine Turnierdaten.",
+    turnierStatistikUebersicht: "{tournaments} Turniere · {matches} Partien",
+    meisteTurniersiege: "Meiste Siege",
+    besteTurnierbilanz: "Beste Bilanz",
+    turnierStatSiege: "{wins} Siege · Bilanz {balance}",
+    turnierStatBilanz: "{wins}S / {draws}U / {losses}N · Bilanz {balance}",
+    eloRangeLabel: "Anzahl Partien",
+    eloRange20: "Letzte 20",
+    eloRange50: "Letzte 50",
+    eloRange100: "Letzte 100",
+    eloRangeAll: "Alle",
+    eloPeriodLabel: "Zeitraum",
+    periodAll: "Gesamter Zeitraum",
+    period30: "Letzte 30 Tage",
+    period90: "Letzte 90 Tage",
+    period365: "Letztes Jahr",
+    historyFilterLabel: "Filter",
+    historyFilterTournaments: "Nur Turniere",
+    historyFilterRated: "Nur gewertet",
+    historyFilterPlayer: "Spieler",
+    historyFilterAllPlayers: "Alle Spieler",
+    historyDeleteEntry: "Eintrag löschen",
+    historyDeleteConfirm: "Diesen Eintrag wirklich löschen? Elo- und Statistikänderungen werden zurückgenommen.",
+    historyEmptyFiltered: "Keine Einträge für diesen Filter.",
+    zugAnalyse: "Zeit-Analyse pro Zug",
+    zugAnalyseSchnellster: "Schnellster Schnitt (Ø)",
+    zugAnalyseSchnellsterWert: "{name}: {duration} pro Zug",
+    zugAnalyseLaengster: "Längste Überlegung",
+    zugAnalyseLaengsterWert: "{name} – Zug {move}: {duration}",
+    zugAnalyseKeineDaten: "Noch keine abgeschlossenen Züge erfasst.",
+    moveDurationSeconds: "{seconds} Sek",
+    moveDurationMinutes: "{minutes} Min",
+    moveDurationMinSec: "{minutes} Min {seconds} Sek",
+    minispiele: "Minispiele",
+    minispieleHinweis: "Kleine Übungen für zwischendurch.",
+    brettKoordinatenTrainer: "Brett-Koordinaten-Trainer",
+    koordinatenKurzbeschreibung: "Finde zufällige Felder wie „f6“ oder „c3“ so schnell wie möglich auf dem Schachbrett – ideal, um die Notation blind zu lernen.",
+    koordinatenBereit: "Bereit? Starte die Runde – 20 Felder warten auf dich.",
+    koordinatenFinde: "Tippe das gesuchte Feld auf dem Brett an.",
+    koordinatenGetroffen: "Getroffen",
+    koordinatenZeit: "Zeit",
+    koordinatenFehler: "Fehltipps",
+    koordinatenBestzeit: "Bestzeit: {time}",
+    koordinatenKeineBestzeit: "Noch keine Bestzeit.",
+    koordinatenStart: "Runde starten",
+    koordinatenNeueRunde: "Nochmal spielen",
+    koordinatenFertig: "Geschafft! {total} Felder in {time} · Ø {average} pro Feld · Fehltipps: {mistakes}",
+    koordinatenFeldLabel: "Feld {square}",
+    koordinatenBoardLabel: "Schachbrett",
+    koordinatenSekunden: "{seconds} s",
   },
   en: {
-    appTitle: "Chess Clock",
+    pageTitle: "Family Chess",
+    appTitle: "Family Chess",
     hauptmenu: "Main Menu",
     spielen: "Play",
     einstellungen: "Settings",
     personen: "Players",
     spielenHeader: "Playing",
+    spielenSpieler: "Players",
+    spielenSpielzeit: "Game time",
     zeitWahlen: "Select game time",
     spieler1Unten: "Player 1 (Bottom):",
     spieler2Oben: "Player 2 (Top):",
@@ -147,11 +303,67 @@ const translations = {
     statistik: "Statistics",
     zurueck: "Back",
     eloLabel: "Elo rating",
+    eloVerlauf: "Elo progression",
+    eloVerlaufLeer: "No rated games yet.",
+    headToHead: "Record: {wins} wins – {draws} draws – {losses} losses",
     siege: "Wins",
     remisLabel: "Draws",
     niederlagen: "Losses",
     partienGesamt: "Total games",
     siegquote: "Win rate",
+    gegnerKurz: "Opponent",
+    turnier: "🏆 Tournament",
+    miniTurnier: "Mini Tournament",
+    turnierSpielerWaehlen: "Choose 3 to 12 players",
+    turnierAuswahlCount: "Selected: {count} / 12",
+    turnierEloRechnung: "Elo calculation",
+    turnierFormat: "Tournament format",
+    formatRoundRobin: "Round robin",
+    formatKnockout: "Knockout bracket",
+    turnierZeit: "Game time",
+    zeitGleich: "Same time for all games",
+    zeitProSpiel: "Custom per game",
+    zeitWirdAbgefragt: "The time is requested for both players before every game.",
+    turnierZeitFuerSpiel: "Time for this game",
+    turnierZeitAnzeige: "Game time: {time}",
+    starten: "Start",
+    turnierBaum: "Tournament bracket",
+    achtelfinale: "Round of 16",
+    viertelfinale: "Quarterfinals",
+    halbfinale: "Semifinals",
+    finale: "Final",
+    freilos: "Bye",
+    offen: "TBD",
+    turnierSieger: "🏆 Winner: {name}",
+    turnierGewinnerTitel: "{name} wins the tournament!",
+    turnierGewinnerGlueckwunsch: "Congratulations!",
+    schliessen: "Close",
+    historyTournamentTitle: "🏆 Tournament – {format} · {count} players",
+    historyTournamentNamed: "🏆 {name} – {format} · {count} players",
+    historyTournamentWinner: "Winner: {name}",
+    tournamentRunning: "In progress",
+    matchDetailNoElo: "Unrated",
+    matchDetailWinner: "Winner",
+    turnierName: "Tournament name",
+    turnierNameOptional: "Name (optional)",
+    matchDetailDraw: "Draw",
+    eloAenderung: "Elo change",
+    datumLabel: "Date",
+    spielerProfilOeffnen: "Tap a player for their profile",
+    turnierErstellen: "Create tournament",
+    neuesTurnier: "New tournament",
+    turnierZuWenigSpieler: "At least 3 saved players are required.",
+    rundenLabel: "Round {n}",
+    turnierSieg: "{name} wins",
+    turnierRemis: "Draw",
+    mitUhrSpielen: "▶ Play with clock",
+    abschlusstabelle: "Final standings",
+    tabelle: "Standings",
+    turnierSpielerCol: "Player",
+    turnierPunkte: "Pts",
+    siegKurz: "W",
+    remisKurz: "D",
+    niederlageKurz: "L",
     gastUnten: "Guest (Bottom)",
     gastOben: "Guest (Top)",
     matchSaved: "Game saved",
@@ -164,18 +376,49 @@ const translations = {
     nameEingeben: "Enter name",
     passwortOptional: "Password (optional)",
     hinzufuegen: "Add",
+    spielerBearbeiten: "Edit player",
+    bearbeiten: "Edit",
+    speichern: "Save",
+    neuesPasswortOptional: "New password (optional)",
+    passwortEntfernen: "Remove password",
+    eloNichtAenderbar: "Elo: {elo} (only changed by rated games)",
     keinePersonen: "No players added yet.",
     wirklichLoeschen: "Do you really want to delete {name}?",
     loeschen: "Delete",
     passwortLoeschen: "Enter password for {name} to delete the profile:",
     passwortFuer: "Password for {name}",
     einstellungenHeader: "Settings",
+    einstellungenTon: "Sound & feedback",
+    einstellungenDarstellung: "Appearance",
+    einstellungenSprache: "Language",
     hintergrundAnimation: "Chess piece animation",
-    klickLautstaerke: "Click volume:",
+    klickLautstaerke: "Click volume",
     tonTesten: "Test sound",
+    soundPaket: "Sound style",
+    soundPackStandard: "Classic (default)",
+    soundPackWood: "Wooden clock",
+    soundPackDigital: "Digital",
+    soundPackTournament: "Tournament",
     vibrationsFeedback: "Vibration feedback",
-    tickLautstaerke: "Tick volume:",
+    tickLautstaerke: "Tick volume",
     tickTesten: "Test tick",
+    zeitnotSignal: "Low-time alert (last 10 sec.)",
+    fischerInkrement: "Fischer increment",
+    inkrementSekProZug: "sec per move",
+    inkrementInfo: "Fischer increment: +{sec} sec. per move",
+    inkrementKurz: " | +{sec}s per move",
+    turnierInkrementAnzeige: "Increment: +{sec} sec. per move",
+    einstellungenDaten: "Data & backup",
+    backupHint: "Back up or restore players, history, tournaments and settings as a file.",
+    backupExportieren: "Export backup",
+    backupImportieren: "Import backup",
+    backupImportBestaetigen: "All existing data (players, history, tournaments, settings) will be replaced by the backup. Continue?",
+    backupImportErfolg: "Backup imported. The page will reload.",
+    backupUngueltig: "Invalid backup file.",
+    laufendePartieTitel: "Resume game in progress?",
+    laufendePartieInfo: "{p1} {time1} vs. {p2} {time2}",
+    laufendePartieFortsetzen: "Resume",
+    laufendePartieVerwerfen: "Discard",
     farbTheme: "Color theme",
     themeChess: "Chess.com Green (Standard)",
     themeWood: "Classic Wood",
@@ -204,6 +447,67 @@ const translations = {
     vollbildNichtUnterstützt: "Fullscreen is not supported by this browser.",
     uhr: "Clock",
     abbrechen: "Cancel",
+    gesamtstatistik: "Overall statistics",
+    spielerprofile: "Player profiles",
+    siegquoteNachFarbe: "Win rate by color",
+    farbeWeiss: "White",
+    farbeSchwarz: "Black",
+    keineFarbdaten: "No games with color assignment yet.",
+    durchschnittlichePartiedauer: "Average game duration",
+    dauerMitAnzahl: "{duration} ({count} games)",
+    keineDauerDaten: "No duration recorded yet",
+    eloRangliste: "Elo ranking",
+    turnierStatistik: "Tournament statistics",
+    keineTurnierStatistik: "No tournament data yet.",
+    turnierStatistikUebersicht: "{tournaments} tournaments · {matches} games",
+    meisteTurniersiege: "Most wins",
+    besteTurnierbilanz: "Best record",
+    turnierStatSiege: "{wins} wins · balance {balance}",
+    turnierStatBilanz: "{wins}W / {draws}D / {losses}L · balance {balance}",
+    eloRangeLabel: "Number of games",
+    eloRange20: "Last 20",
+    eloRange50: "Last 50",
+    eloRange100: "Last 100",
+    eloRangeAll: "All",
+    eloPeriodLabel: "Period",
+    periodAll: "All time",
+    period30: "Last 30 days",
+    period90: "Last 90 days",
+    period365: "Last year",
+    historyFilterLabel: "Filters",
+    historyFilterTournaments: "Tournaments only",
+    historyFilterRated: "Rated only",
+    historyFilterPlayer: "Player",
+    historyFilterAllPlayers: "All players",
+    historyDeleteEntry: "Delete entry",
+    historyDeleteConfirm: "Really delete this entry? Elo and stat changes will be reverted.",
+    historyEmptyFiltered: "No entries match this filter.",
+    zugAnalyse: "Time analysis per move",
+    zugAnalyseSchnellster: "Fastest average",
+    zugAnalyseSchnellsterWert: "{name}: {duration} per move",
+    zugAnalyseLaengster: "Longest think",
+    zugAnalyseLaengsterWert: "{name} – move {move}: {duration}",
+    zugAnalyseKeineDaten: "No completed moves recorded yet.",
+    moveDurationSeconds: "{seconds} sec",
+    moveDurationMinutes: "{minutes} min",
+    moveDurationMinSec: "{minutes} min {seconds} sec",
+    minispiele: "Mini-games",
+    minispieleHinweis: "Small exercises for in between.",
+    brettKoordinatenTrainer: "Board Coordinates Trainer",
+    koordinatenKurzbeschreibung: "Find random squares like “f6” or “c3” on the board as fast as possible – ideal for learning notation blind.",
+    koordinatenBereit: "Ready? Start the round – 20 squares are waiting.",
+    koordinatenFinde: "Tap the target square on the board.",
+    koordinatenGetroffen: "Found",
+    koordinatenZeit: "Time",
+    koordinatenFehler: "Misses",
+    koordinatenBestzeit: "Best time: {time}",
+    koordinatenKeineBestzeit: "No best time yet.",
+    koordinatenStart: "Start round",
+    koordinatenNeueRunde: "Play again",
+    koordinatenFertig: "Done! {total} squares in {time} · avg {average} per square · misses: {mistakes}",
+    koordinatenFeldLabel: "Square {square}",
+    koordinatenBoardLabel: "Chessboard",
+    koordinatenSekunden: "{seconds} s",
   },
 };
 
@@ -214,14 +518,18 @@ function detectBrowserLanguage() {
   return lang.startsWith('de') ? 'de' : 'en';
 }
 
-function getEffectiveLanguage() {
+export function getLanguageMode() {
+  return currentLanguage;
+}
+
+export function getEffectiveLanguage() {
   if (currentLanguage === 'auto') {
     return detectBrowserLanguage();
   }
   return currentLanguage;
 }
 
-function t(key, params = {}) {
+export function t(key, params = {}) {
   const lang = getEffectiveLanguage();
   const dict = translations[lang] || translations.de;
   let text = dict[key] || key;
@@ -231,16 +539,14 @@ function t(key, params = {}) {
   return text;
 }
 
-function setLanguage(mode) {
+export function setLanguage(mode) {
   currentLanguage = mode;
   localStorage.setItem('chessClockLanguage', mode);
   document.documentElement.lang = getEffectiveLanguage();
-  if (typeof applyLanguage === 'function') {
-    applyLanguage();
-  }
+  applyLanguage();
 }
 
-function applyLanguage() {
+export function applyLanguage() {
   const lang = getEffectiveLanguage();
   document.documentElement.lang = lang;
 
@@ -259,44 +565,5 @@ function applyLanguage() {
     el.title = t(key);
   });
 
-  // Dynamic values that change at runtime
-  const pauseBtn = document.getElementById('pauseBtn');
-  if (pauseBtn) {
-    pauseBtn.textContent = isPaused ? t('weiter') : t('pause');
-  }
-
-  const customTimeInfo = document.getElementById('customTimeInfo');
-  if (customTimeInfo && customTimeInfo.style.display !== 'none') {
-    const eloStatusText = isEloEnabled ? t('eloAn') : t('eloAus');
-    customTimeInfo.textContent = t('customTimeInfoLabel', {
-      time1: formatTime ? formatTime(startTime1) : '',
-      time2: formatTime ? formatTime(startTime2) : '',
-      eloStatus: eloStatusText,
-    });
-  }
-
-  if (typeof getPlayerById === 'function') {
-    const winP1Btn = document.getElementById('winP1Btn');
-    const winP2Btn = document.getElementById('winP2Btn');
-    const p1 = getPlayerById(selectedPlayer1Id);
-    const p2 = getPlayerById(selectedPlayer2Id);
-    if (winP1Btn && p1) winP1Btn.textContent = t('p1Gewinnt', { name: p1.name });
-    if (winP2Btn && p2) winP2Btn.textContent = t('p2Gewinnt', { name: p2.name });
-    updateSelectedPlayerButtons && updateSelectedPlayerButtons();
-    if (typeof pendingDeleteId !== 'undefined' && pendingDeleteId && typeof getPlayerById === 'function') {
-      const pendingPerson = getPlayerById(pendingDeleteId);
-      const deleteConfirmText = document.getElementById('deleteConfirmText');
-      if (pendingPerson && deleteConfirmText) {
-        deleteConfirmText.textContent = t('wirklichLoeschen', { name: pendingPerson.name });
-      }
-    }
-    if (typeof renderPlayersList === 'function') renderPlayersList();
-    if (typeof renderMatchHistory === 'function') renderMatchHistory();
-    if (typeof renderPlayerStats === 'function' && typeof currentProfilePlayerId !== 'undefined' && currentProfilePlayerId) {
-      renderPlayerStats();
-    }
-    if (typeof updateDisplay === 'function') {
-      updateDisplay();
-    }
-  }
+  hooks.refreshLanguage?.();
 }
