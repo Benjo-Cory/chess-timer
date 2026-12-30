@@ -67,9 +67,12 @@ function registerLanguageRefresh() {
         hooks.renderGlobalStatistics?.();
         if (document.getElementById('resultModal')?.style.display !== 'none') {
             hooks.refreshResultReview?.();
+            hooks.refreshResultHint?.();
         }
         hooks.refreshCoinToss?.();
         hooks.refreshAvatarPickers?.();
+        hooks.refreshNotationTrainer?.();
+        hooks.refreshChess?.();
         updateDisplay();
     };
 }
@@ -82,7 +85,53 @@ export function initSettings() {
         state.activeTournamentMatchId = null;
         hooks.updateSelectedPlayerButtons?.();
         document.getElementById('mainMenu').style.display = 'none';
-        document.getElementById('playMenu').style.display = 'flex';
+        document.getElementById('playModesMenu').style.display = 'flex';
+    });
+
+    // Gemeinsames Vorbereitungsmenü: Timer und Schach mit Spielzeit
+    const openPlaySetup = (mode) => {
+        const playMenu = document.getElementById('playMenu');
+        if (!playMenu) return;
+        state.activeTournamentMatchId = null;
+        playMenu.dataset.mode = mode;
+        const title = document.getElementById('playSetupTitle');
+        if (title) {
+            const key = mode === 'chess' ? 'spielenSchach' : 'timerHeader';
+            title.setAttribute('data-i18n', key);
+            title.textContent = t(key);
+        }
+        const timeSection = document.getElementById('playTimeSection');
+        if (timeSection) timeSection.style.display = '';
+        const eloRow = document.getElementById('playEloRow');
+        if (eloRow) eloRow.style.display = mode === 'chess' ? 'flex' : 'none';
+        const playEloToggle = document.getElementById('playEloToggle');
+        if (playEloToggle) playEloToggle.checked = state.isEloEnabled;
+        hooks.updateSelectedPlayerButtons?.();
+        hooks.refreshCoinToss?.();
+        document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('playModesMenu').style.display = 'none';
+        playMenu.style.display = 'flex';
+    };
+
+    document.getElementById('timerModeBtn')?.addEventListener('click', () => {
+        openPlaySetup('timer');
+    });
+
+    document.getElementById('chessModeBtn')?.addEventListener('click', () => {
+        openPlaySetup('chess');
+    });
+
+    document.getElementById('playEloToggle')?.addEventListener('change', (e) => {
+        state.isEloEnabled = e.target.checked;
+        localStorage.setItem('chessClockEloEnabled', state.isEloEnabled);
+        const eloToggle = document.getElementById('eloEnabledToggle');
+        if (eloToggle) eloToggle.checked = state.isEloEnabled;
+        updateCustomTimeInfo();
+    });
+
+    document.getElementById('backFromPlayModesBtn')?.addEventListener('click', () => {
+        document.getElementById('playModesMenu').style.display = 'none';
+        document.getElementById('mainMenu').style.display = 'flex';
     });
 
     document.getElementById('settingsMenuBtn')?.addEventListener('click', () => {
@@ -94,7 +143,7 @@ export function initSettings() {
         state.coinTossWhite = null;
         hooks.refreshCoinToss?.();
         document.getElementById('playMenu').style.display = 'none';
-        document.getElementById('mainMenu').style.display = 'flex';
+        document.getElementById('playModesMenu').style.display = 'flex';
     });
 
     document.getElementById('backFromSettingsBtn')?.addEventListener('click', () => {
@@ -157,6 +206,8 @@ export function initSettings() {
 
         state.isEloEnabled = eloEnabledToggle.checked;
         localStorage.setItem('chessClockEloEnabled', state.isEloEnabled);
+        const playEloToggle = document.getElementById('playEloToggle');
+        if (playEloToggle) playEloToggle.checked = state.isEloEnabled;
 
         timeOptions.forEach(b => b.classList.remove('selected'));
         customTimeBtn?.classList.add('selected');
@@ -194,11 +245,15 @@ export function initSettings() {
 
     document.getElementById('startGameBtn')?.addEventListener('click', () => {
         const whiteSlot = state.coinTossWhite;
+        const mode = document.getElementById('playMenu')?.dataset.mode || 'timer';
         state.activeTournamentMatchId = null;
         state.currentIncrementSeconds = state.playIncrementEnabled ? state.playIncrementSeconds : 0;
         resetGame();
         applyCoinTossColors(whiteSlot);
         document.getElementById('playMenu').style.display = 'none';
+        if (mode === 'chess') {
+            hooks.startChessMatch?.(whiteSlot);
+        }
     });
 
     const soundPackSelect = document.getElementById('soundPackSelect');

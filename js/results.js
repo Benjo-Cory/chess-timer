@@ -39,6 +39,12 @@ function formatMoveDuration(seconds) {
 function renderMoveReview() {
     const box = document.getElementById('moveReviewBox');
     if (!box) return;
+    // Beim lokalen Schachspiel gibt es keine Uhren-Zeiten pro Zug
+    if (state.chessMatchActive) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+    }
     const p1 = getPlayerById(state.selectedPlayer1Id);
     const p2 = getPlayerById(state.selectedPlayer2Id);
     const nameFor = (slot) => slot === 1
@@ -76,14 +82,23 @@ function renderMoveReview() {
     box.style.display = 'block';
 }
 
-// Hebt bei einer Aufgabe den Sieg-Button des Gegners hervor und setzt den Hinweis
-function setPreselectedWinner(slot, p1, p2) {
+// Aktueller Hinweis im Ergebnisdialog, damit er bei Sprachwechsel neu übersetzt wird
+let activeHintSlot = null;
+let activeHintKey = null;
+
+function resolveWinnerName(slot, p1, p2) {
+    if (slot === 'p1') return p1 ? formatPlayerName(p1) : t('gastUnten');
+    return p2 ? formatPlayerName(p2) : t('gastOben');
+}
+
+// Hebt bei einer Aufgabe/erkannten Partie den Sieg- bzw. Remis-Button hervor und setzt den Hinweis
+function setPreselectedWinner(slot, p1, p2, hintKey = null) {
     const resultIds = ['winP1Btn', 'winP2Btn', 'drawBtn'];
     resultIds.forEach(id => document.getElementById(id)?.classList.remove('preselected'));
 
     const modal = document.getElementById('resultModal');
     const hint = document.getElementById('resignHint');
-    const targetId = slot === 'p1' ? 'winP1Btn' : slot === 'p2' ? 'winP2Btn' : null;
+    const targetId = slot === 'p1' ? 'winP1Btn' : slot === 'p2' ? 'winP2Btn' : slot === 'draw' ? 'drawBtn' : null;
     const target = targetId ? document.getElementById(targetId) : null;
 
     if (!target) {
@@ -97,19 +112,47 @@ function setPreselectedWinner(slot, p1, p2) {
 
     target.classList.add('preselected');
     if (modal) modal.dataset.preferredFocus = targetId;
-    if (hint) {
-        const winnerName = slot === 'p1'
-            ? (p1 ? formatPlayerName(p1) : t('gastUnten'))
-            : (p2 ? formatPlayerName(p2) : t('gastOben'));
-        hint.textContent = t('aufgebenHinweis', { name: winnerName });
-        hint.style.display = 'block';
+    if (!hint) return;
+
+    if (slot === 'draw') {
+        if (hintKey) {
+            hint.textContent = t(hintKey);
+            hint.style.display = 'block';
+        } else {
+            hint.style.display = 'none';
+            hint.textContent = '';
+        }
+        return;
     }
+
+    const winnerName = resolveWinnerName(slot, p1, p2);
+    hint.textContent = hintKey ? t(hintKey, { name: winnerName }) : t('aufgebenHinweis', { name: winnerName });
+    hint.style.display = 'block';
+}
+
+function refreshResultHint() {
+    if (state.matchScored || !activeHintSlot) return;
+    const hint = document.getElementById('resignHint');
+    if (!hint) return;
+    if (activeHintSlot === 'draw') {
+        if (activeHintKey) hint.textContent = t(activeHintKey);
+        return;
+    }
+    const p1 = getPlayerById(state.selectedPlayer1Id);
+    const p2 = getPlayerById(state.selectedPlayer2Id);
+    const winnerName = resolveWinnerName(activeHintSlot, p1, p2);
+    hint.textContent = activeHintKey
+        ? t(activeHintKey, { name: winnerName })
+        : t('aufgebenHinweis', { name: winnerName });
 }
 
 export function openResultModal(options = {}) {
     const presetWinner = options && (options.presetWinner === 'p1' || options.presetWinner === 'p2')
         ? options.presetWinner
         : null;
+    const presetDraw = Boolean(options && options.presetDraw);
+    const preset = presetWinner || (presetDraw ? 'draw' : null);
+    const hintKey = options && typeof options.hintKey === 'string' ? options.hintKey : null;
 
     if (state.activePlayer && !state.isPaused) {
         togglePause();
@@ -132,7 +175,9 @@ export function openResultModal(options = {}) {
         document.getElementById('eloSummaryBox').style.display = 'none';
         document.getElementById('closeResultBtn').textContent = t('abbrechen');
     }
-    setPreselectedWinner(state.matchScored ? null : presetWinner, p1, p2);
+    activeHintSlot = state.matchScored ? null : preset;
+    activeHintKey = hintKey;
+    setPreselectedWinner(activeHintSlot, p1, p2, hintKey);
 
     renderMoveReview();
     document.getElementById('resultModal').style.display = 'flex';
@@ -235,11 +280,19 @@ export function processMatchResult(scoreP1) {
     document.getElementById('resultButtonsGroup').style.display = 'none';
     summaryBox.style.display = 'block';
     document.getElementById('closeResultBtn').textContent = t('fertig');
+    activeHintSlot = null;
+    activeHintKey = null;
+    const hint = document.getElementById('resignHint');
+    if (hint) {
+        hint.style.display = 'none';
+        hint.textContent = '';
+    }
 }
 
 export function initResults() {
     hooks.openResultModal = openResultModal;
     hooks.refreshResultReview = renderMoveReview;
+    hooks.refreshResultHint = refreshResultHint;
 
     document.getElementById('openResultBtn')?.addEventListener('click', () => openResultModal());
     document.getElementById('winP1Btn')?.addEventListener('click', () => processMatchResult(1));
@@ -265,6 +318,7 @@ export function initResults() {
             state.selectedPlayer2Id = null;
             hooks.updateSelectedPlayerButtons?.();
             resetGame();
+            hooks.closeChessBoard?.();
             document.getElementById('playMenu').style.display = 'none';
             if (wasTournament) {
                 state.showTournamentSetup = false;

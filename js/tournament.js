@@ -859,6 +859,8 @@ function startTournamentClockMatch(matchId, secondsA, secondsB = secondsA) {
     hooks.updateSelectedPlayerButtons?.();
     document.getElementById('tournamentMenu').style.display = 'none';
     document.getElementById('playMenu').style.display = 'none';
+    const playModesMenu = document.getElementById('playModesMenu');
+    if (playModesMenu) playModesMenu.style.display = 'none';
     resetGame();
     state.currentIncrementSeconds = state.tournament && state.tournament.incrementEnabled
         ? (state.tournament.incrementSeconds || 0)
@@ -940,13 +942,13 @@ export function initTournament() {
         state.tournamentSelectedIds = [];
         state.showTournamentSetup = !state.tournament;
         renderTournament();
-        document.getElementById('playMenu').style.display = 'none';
+        document.getElementById('playModesMenu').style.display = 'none';
         document.getElementById('tournamentMenu').style.display = 'flex';
     });
 
     document.getElementById('backFromTournamentBtn')?.addEventListener('click', () => {
         document.getElementById('tournamentMenu').style.display = 'none';
-        document.getElementById('playMenu').style.display = 'flex';
+        document.getElementById('playModesMenu').style.display = 'flex';
     });
 
     document.getElementById('tournamentEloToggle')?.addEventListener('change', (e) => {

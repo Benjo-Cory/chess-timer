@@ -30,6 +30,17 @@
     </div>
 </div>
 
+<!-- 1a0. Spielen-Menü: Modus wählen -->
+<div id="playModesMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content play-modes-content">
+        <h2 data-i18n="spielenHeader">Spielen</h2>
+        <button id="timerModeBtn" class="chess-btn play-mode-btn" data-i18n="spielenTimer">Timer</button>
+        <button id="tournamentBtn" class="chess-btn play-mode-btn" data-i18n="spielenTurnier">Turnier</button>
+        <button id="chessModeBtn" class="chess-btn play-mode-btn" data-i18n="spielenSchach">Schach Spiel</button>
+        <button id="backFromPlayModesBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
 <!-- 1a1. Minispiele-Menü -->
 <div id="minigamesMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content">
@@ -37,6 +48,8 @@
         <p class="menu-label" data-i18n="minispieleHinweis">Kleine Übungen für zwischendurch.</p>
         <button id="coordsTrainerBtn" class="chess-btn" data-i18n="brettKoordinatenTrainer">Brett-Koordinaten-Trainer</button>
         <p class="settings-hint" data-i18n="koordinatenKurzbeschreibung">Finde zufällige Felder wie „f6“ oder „c3“ so schnell wie möglich auf dem Schachbrett – ideal, um die Notation blind zu lernen.</p>
+        <button id="notationTrainerBtn" class="chess-btn" data-i18n="notationsTrainer">Notations-Trainer</button>
+        <p class="settings-hint" data-i18n="notationenKurzbeschreibung">Lies Züge in Schachnotation wie „Sf3“, „Lxf7+“ oder „O-O“ und tippe Start- und Zielfeld auf dem Brett an.</p>
         <button id="backFromMinigamesBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
@@ -66,6 +79,40 @@
         <button id="coordsStartBtn" class="chess-btn" data-i18n="koordinatenStart">Runde starten</button>
         <button id="coordsAgainBtn" class="chess-btn" style="display: none;" data-i18n="koordinatenNeueRunde">Nochmal spielen</button>
         <button id="backFromCoordsTrainerBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
+    </div>
+</div>
+
+<!-- 1a3. Notations-Trainer -->
+<div id="notationTrainerModal" class="menu-overlay" style="display: none;" data-preferred-focus="notationStartBtn">
+    <div class="menu-content coords-trainer-content notation-trainer-content">
+        <h2 data-i18n="notationsTrainer">Notations-Trainer</h2>
+        <div class="notation-difficulty" role="group">
+            <button type="button" class="notation-diff-btn selected" data-difficulty="easy" aria-pressed="true" data-i18n="notationLeicht">Leicht</button>
+            <button type="button" class="notation-diff-btn" data-difficulty="medium" aria-pressed="false" data-i18n="notationMittel">Mittel</button>
+            <button type="button" class="notation-diff-btn" data-difficulty="hard" aria-pressed="false" data-i18n="notationSchwer">Schwer</button>
+        </div>
+        <p id="notationStatus" class="menu-label"></p>
+        <div id="notationPrompt" class="coords-target notation-prompt" aria-live="polite">–</div>
+        <p id="notationHint" class="settings-hint notation-hint"></p>
+        <div class="coords-stats">
+            <div class="coords-stat">
+                <span data-i18n="notationGeloest">Gelöst</span>
+                <strong id="notationProgress">0 / 10</strong>
+            </div>
+            <div class="coords-stat">
+                <span data-i18n="koordinatenZeit">Zeit</span>
+                <strong id="notationTime">0,0 s</strong>
+            </div>
+            <div class="coords-stat">
+                <span data-i18n="koordinatenFehler">Fehltipps</span>
+                <strong id="notationMistakes">0</strong>
+            </div>
+        </div>
+        <p id="notationBest" class="settings-hint"></p>
+        <div id="notationBoard" class="coords-board notation-board" role="group"></div>
+        <button id="notationStartBtn" class="chess-btn" data-i18n="koordinatenStart">Runde starten</button>
+        <button id="notationAgainBtn" class="chess-btn" style="display: none;" data-i18n="koordinatenNeueRunde">Nochmal spielen</button>
+        <button id="backFromNotationTrainerBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
     </div>
 </div>
 
@@ -181,7 +228,7 @@
         <div class="elo-chart-controls">
             <label class="elo-chart-control">
                 <span data-i18n="eloRangeLabel">Anzahl Partien</span>
-                <select id="eloRangeSelect" class="theme-select settings-select">
+                <select id="eloRangeSelect" class="settings-select">
                     <option value="20" data-i18n="eloRange20">Letzte 20</option>
                     <option value="50" data-i18n="eloRange50">Letzte 50</option>
                     <option value="100" data-i18n="eloRange100">Letzte 100</option>
@@ -190,7 +237,7 @@
             </label>
             <label class="elo-chart-control">
                 <span data-i18n="eloPeriodLabel">Zeitraum</span>
-                <select id="eloPeriodSelect" class="theme-select settings-select">
+                <select id="eloPeriodSelect" class="settings-select">
                     <option value="all" data-i18n="periodAll">Gesamter Zeitraum</option>
                     <option value="30" data-i18n="period30">Letzte 30 Tage</option>
                     <option value="90" data-i18n="period90">Letzte 90 Tage</option>
@@ -221,7 +268,7 @@
             </label>
             <label class="history-filter-player">
                 <span data-i18n="historyFilterPlayer">Spieler</span>
-                <select id="historyFilterPlayer" class="theme-select settings-select"></select>
+                <select id="historyFilterPlayer" class="settings-select"></select>
             </label>
         </div>
         <div id="matchHistoryList" class="players-list history-list"></div>
@@ -255,9 +302,7 @@
 <!-- 2. Spielzeit- & Spielerauswahl -->
 <div id="playMenu" class="menu-overlay" style="display: none;">
     <div class="menu-content play-menu-content">
-        <h2 data-i18n="spielenHeader">Spielen</h2>
-
-        <button id="tournamentBtn" class="secondary-btn play-tournament-btn" data-i18n="turnier">🏆 Turnier</button>
+        <h2 id="playSetupTitle" data-i18n="timerHeader">Timer</h2>
 
         <!-- Spielerauswahl -->
         <div class="play-section">
@@ -275,8 +320,8 @@
             </div>
         </div>
 
-        <!-- Spielzeit -->
-        <div class="play-section">
+        <!-- Spielzeit (Timer und Schach) -->
+        <div id="playTimeSection" class="play-section">
             <div class="play-section-header">
                 <h3 class="play-section-title" data-i18n="spielenSpielzeit">Spielzeit</h3>
                 <button id="customTimeBtn" class="gear-btn" data-i18n-title="customTimeTitle" title="Wunschzeit & Elo">⚙️</button>
@@ -299,6 +344,15 @@
                 </div>
             </div>
             <p id="customTimeInfo" class="custom-info" style="display: none;"></p>
+        </div>
+
+        <!-- Elo-Schalter (nur Schach, beim Timer über das Zahnrad) -->
+        <div id="playEloRow" class="setting-item row-setting play-elo-row" style="display: none;">
+            <label for="playEloToggle" data-i18n="eloAktiv">Elo-Wertung aktiv</label>
+            <label class="switch">
+                <input type="checkbox" id="playEloToggle" class="toggle-checkbox" checked>
+                <span class="switch-slider"></span>
+            </label>
         </div>
 
         <div class="cointoss-row">
@@ -490,7 +544,7 @@
 
             <div class="settings-row">
                 <label for="soundPackSelect" data-i18n="soundPaket">Klang-Stil</label>
-                <select id="soundPackSelect" class="theme-select settings-select">
+                <select id="soundPackSelect" class="settings-select">
                     <option value="standard" data-i18n="soundPackStandard">Klassisch (Standard)</option>
                     <option value="wood" data-i18n="soundPackWood">Holz-Uhr</option>
                     <option value="digital" data-i18n="soundPackDigital">Digital</option>
@@ -542,7 +596,7 @@
 
             <div class="settings-row">
                 <label for="themeSelect" data-i18n="farbTheme">Farb-Theme</label>
-                <select id="themeSelect" class="theme-select settings-select">
+                <select id="themeSelect" class="settings-select">
                     <option value="chess" data-i18n="themeChess">Chess.com Grün (Standard)</option>
                     <option value="wood" data-i18n="themeWood">Klassisch Holz</option>
                     <option value="amoled" data-i18n="themeAmoled">AMOLED Schwarz & Blau</option>
@@ -563,7 +617,7 @@
 
             <div class="settings-row">
                 <label for="languageSelect" data-i18n="sprache">Sprache</label>
-                <select id="languageSelect" class="theme-select settings-select">
+                <select id="languageSelect" class="settings-select">
                     <option value="auto" data-i18n="sprachAuto">Automatisch</option>
                     <option value="de" data-i18n="sprachDe">Deutsch</option>
                     <option value="en" data-i18n="sprachEn">Englisch</option>
@@ -583,25 +637,6 @@
 
         <button id="fullscreenBtn" class="secondary-btn settings-fullscreen-btn" data-i18n="vollbildUmschalten">Vollbild umschalten</button>
         <button id="backFromSettingsBtn" class="back-btn" data-i18n="zurueck">Zurück</button>
-    </div>
-</div>
-
-<!-- 4. Ergebnis-Fenster (Gewinner / Remis) -->
-<div id="resultModal" class="menu-overlay" style="display: none;">
-    <div class="menu-content">
-        <h2 data-i18n="partieBeenden">Partie beenden</h2>
-        <p class="menu-label" data-i18n="werHatGewonnen">Wer hat gewonnen?</p>
-        <p id="resignHint" class="resign-hint" style="display: none;"></p>
-
-        <div id="resultButtonsGroup" class="result-btn-group">
-            <button id="winP1Btn" class="chess-btn result-btn" data-i18n="p1Gewinnt">Spieler 1 gewinnt</button>
-            <button id="winP2Btn" class="chess-btn result-btn" data-i18n="p2Gewinnt">Spieler 2 gewinnt</button>
-            <button id="drawBtn" class="secondary-btn result-btn" data-i18n="remis">Remis (Unentschieden)</button>
-        </div>
-
-        <div id="eloSummaryBox" class="elo-summary-box" style="display: none;"></div>
-        <div id="moveReviewBox" class="move-review-box" style="display: none;"></div>
-        <button id="closeResultBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
     </div>
 </div>
 
@@ -643,6 +678,73 @@
             <button id="resumeGameBtn" class="chess-btn small-chess-btn" data-i18n="laufendePartieFortsetzen">Fortsetzen</button>
             <button id="discardResumeBtn" class="back-btn" data-i18n="laufendePartieVerwerfen">Verwerfen</button>
         </div>
+    </div>
+</div>
+
+<!-- 6. Lokales Schachspiel (zwei Personen an einem Gerät) -->
+<div id="chessMenu" class="menu-overlay" style="display: none;">
+    <div class="menu-content chess-content">
+        <div class="chess-header">
+            <h2 data-i18n="spielenSchach">Schach Spiel</h2>
+            <p id="chessPlayers" class="chess-players"></p>
+            <div class="chess-clocks">
+                <div id="chessClock1" class="chess-clock">
+                    <span id="chessClockName1" class="chess-clock-name"></span>
+                    <span id="chessTime1" class="chess-clock-time">10:00</span>
+                </div>
+                <div id="chessClock2" class="chess-clock">
+                    <span id="chessClockName2" class="chess-clock-name"></span>
+                    <span id="chessTime2" class="chess-clock-time">10:00</span>
+                </div>
+            </div>
+            <p id="chessStatus" class="chess-status" aria-live="polite"></p>
+            <p id="chessHint" class="settings-hint chess-hint" data-i18n="schachHinweis">Tippe eine Figur an, dann ihr Zielfeld.</p>
+        </div>
+        <div id="chessBoard" class="chess-board" role="group" aria-label="Schachbrett"></div>
+        <div class="chess-footer">
+            <div class="chess-controls">
+                <button id="chessNewBtn" type="button" class="chess-control-btn" data-i18n="schachNeuePartie">Neue Partie</button>
+                <button id="chessUndoBtn" type="button" class="chess-control-btn" data-i18n="schachZugZurueck">Zug zurück</button>
+                <button id="chessFlipBtn" type="button" class="chess-control-btn" data-i18n="schachBrettDrehen">Brett drehen</button>
+            </div>
+            <h3 class="chess-moves-title" data-i18n="schachZugliste">Zugliste</h3>
+            <div id="chessMoves" class="chess-moves"></div>
+            <button id="chessBackBtn" type="button" class="back-btn" data-i18n="zurueck">Zurück</button>
+        </div>
+    </div>
+</div>
+
+<!-- 6a. Modal: Bauernumwandlung -->
+<div id="chessPromotionModal" class="menu-overlay confirm-overlay" style="display: none;" data-preferred-focus="chessPromoQ">
+    <div class="menu-content confirm-dialog chess-promo-dialog">
+        <h2 data-i18n="schachUmwandlung">Umwandlung</h2>
+        <p class="menu-label" data-i18n="schachUmwandlungFrage">In welche Figur umwandeln?</p>
+        <div class="chess-promo-options">
+            <button id="chessPromoQ" type="button" class="chess-promo-btn" data-promotion="q"><span class="chess-promo-glyph" aria-hidden="true">♛</span><span data-i18n="schachDame">Dame</span></button>
+            <button id="chessPromoR" type="button" class="chess-promo-btn" data-promotion="r"><span class="chess-promo-glyph" aria-hidden="true">♜</span><span data-i18n="schachTurm">Turm</span></button>
+            <button id="chessPromoB" type="button" class="chess-promo-btn" data-promotion="b"><span class="chess-promo-glyph" aria-hidden="true">♝</span><span data-i18n="schachLaeufer">Läufer</span></button>
+            <button id="chessPromoN" type="button" class="chess-promo-btn" data-promotion="n"><span class="chess-promo-glyph" aria-hidden="true">♞</span><span data-i18n="schachSpringer">Springer</span></button>
+        </div>
+        <button id="chessPromoCancelBtn" type="button" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
+    </div>
+</div>
+
+<!-- 7. Ergebnis-Fenster (Gewinner / Remis) – zuletzt im DOM, damit es über dem Schachbrett liegt -->
+<div id="resultModal" class="menu-overlay" style="display: none;">
+    <div class="menu-content">
+        <h2 data-i18n="partieBeenden">Partie beenden</h2>
+        <p class="menu-label" data-i18n="werHatGewonnen">Wer hat gewonnen?</p>
+        <p id="resignHint" class="resign-hint" style="display: none;"></p>
+
+        <div id="resultButtonsGroup" class="result-btn-group">
+            <button id="winP1Btn" class="chess-btn result-btn" data-i18n="p1Gewinnt">Spieler 1 gewinnt</button>
+            <button id="winP2Btn" class="chess-btn result-btn" data-i18n="p2Gewinnt">Spieler 2 gewinnt</button>
+            <button id="drawBtn" class="secondary-btn result-btn" data-i18n="remis">Remis (Unentschieden)</button>
+        </div>
+
+        <div id="eloSummaryBox" class="elo-summary-box" style="display: none;"></div>
+        <div id="moveReviewBox" class="move-review-box" style="display: none;"></div>
+        <button id="closeResultBtn" class="back-btn" data-i18n="abbrechen">Abbrechen</button>
     </div>
 </div>
 

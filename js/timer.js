@@ -19,8 +19,8 @@ export async function keepScreenAwake() {
         if ('wakeLock' in navigator && !wakeLock) {
             wakeLock = await navigator.wakeLock.request('screen');
         }
-    } catch (err) {
-        console.log('Wake Lock nicht verfügbar');
+    } catch {
+        // Wake Lock nicht verfügbar – Bildschirm bleibt regulär an.
     }
 }
 

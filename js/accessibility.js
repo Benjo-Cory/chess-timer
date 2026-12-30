@@ -1,8 +1,12 @@
 // Barrierefreiheit: Fokus-Management, Escape/„Zurück“ für alle Overlays, Tastaturbedienung
 
 const BACK_TRIGGERS = {
+    playModesMenu: 'backFromPlayModesBtn',
+    chessMenu: 'chessBackBtn',
+    chessPromotionModal: 'chessPromoCancelBtn',
     minigamesMenu: 'backFromMinigamesBtn',
     coordsTrainerModal: 'backFromCoordsTrainerBtn',
+    notationTrainerModal: 'backFromNotationTrainerBtn',
     playersMenu: 'backFromPlayersBtn',
     eloRankingModal: 'backFromEloRankingBtn',
     tournamentStatsModal: 'backFromTournamentStatsBtn',

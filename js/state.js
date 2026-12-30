@@ -138,7 +138,9 @@ export const state = {
     tournamentIncrementSeconds: parseIntOr(localStorage.getItem('chessClockTournamentIncrement'), 5),
 
     // Laufende Partie
-    pendingResumeState: null
+    pendingResumeState: null,
+    // Lokales Schachspiel aktiv (für Ergebnis-/Wertungslogik)
+    chessMatchActive: false
 };
 
 state.lastTournamentCustomTimeA = parseIntOr(

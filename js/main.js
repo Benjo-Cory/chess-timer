@@ -13,6 +13,8 @@ import { initBackup } from './backup.js';
 import { initAnimations } from './animations.js';
 import { initAccessibility } from './accessibility.js';
 import { initMinigames } from './minigames.js';
+import { initNotationTrainer } from './notationTrainer.js';
+import { initChess } from './chess.js';
 import { initCoinToss } from './cointoss.js';
 import { initTimer } from './timer.js';
 
@@ -90,6 +92,8 @@ function boot() {
     initMainNavigation();
     initHooks();
     initMinigames();
+    initNotationTrainer();
+    initChess();
     initCoinToss();
     initAccessibility();
     initTimer();

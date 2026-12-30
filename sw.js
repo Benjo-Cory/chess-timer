@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chess-timer-v55';
+const CACHE_NAME = 'chess-timer-v61';
 const FILES_TO_CACHE = [
     './',
     './index.html',
@@ -22,10 +22,14 @@ const FILES_TO_CACHE = [
     './js/animations.js',
     './js/accessibility.js',
     './js/minigames.js',
+    './js/notationTrainer.js',
+    './js/chess.js',
     './js/cointoss.js',
     './js/avatarImage.js',
     './js/logic/streak.js',
     './js/logic/coords.js',
+    './js/logic/notation.js',
+    './js/logic/chess.js',
     './js/logic/cointoss.js',
     './js/logic/avatars.js',
     './js/logic/elo.js',
