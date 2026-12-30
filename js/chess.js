@@ -28,6 +28,7 @@ let targetMoves = new Map(); // Zielfeld -> legale Züge
 let lastMove = null;
 let flipped = false;
 let pendingPromotion = null; // { from, to, moves }
+let movePopTimer = null; // entfernt die .chess-move-pop Klasse nach der Animation
 let currentStatus = null;
 let matchStart = 0;
 let matchEnd = 0;
@@ -270,6 +271,29 @@ function renderBoard() {
     });
 }
 
+/* Markiert die Felder des letzten Zugs kurz mit einem Pop (rein visuell, keine Logikänderung) */
+function clearMovePop() {
+    if (movePopTimer) {
+        clearTimeout(movePopTimer);
+        movePopTimer = null;
+    }
+    document.querySelectorAll('.chess-square.chess-move-pop').forEach((btn) => {
+        btn.classList.remove('chess-move-pop');
+    });
+}
+
+function highlightMoveSquares() {
+    clearMovePop();
+    const boardEl = document.getElementById('chessBoard');
+    if (!boardEl || !lastMove) return;
+    boardEl.querySelectorAll('.chess-square').forEach((btn) => {
+        if (btn.dataset.square === lastMove.from || btn.dataset.square === lastMove.to) {
+            btn.classList.add('chess-move-pop');
+        }
+    });
+    movePopTimer = setTimeout(clearMovePop, 250);
+}
+
 function renderStatus() {
     const el = document.getElementById('chessStatus');
     if (!el || !currentStatus) return;
@@ -447,6 +471,7 @@ function makeMove(move) {
     hidePromotionModal();
     clearSelection();
     renderAll();
+    highlightMoveSquares();
 
     // Partieende automatisch erkennen und zur Wertung vorlegen:
     // Matt -> Sieger vorausgewählt, Remis (Patt, 50 Züge, Material, Wiederholung) -> Remis vorausgewählt
@@ -475,6 +500,7 @@ function undoMove() {
     matchEnd = 0;
     clearSelection();
     renderAll();
+    highlightMoveSquares();
     startChessClock();
     renderClocks();
 }
@@ -486,6 +512,7 @@ function newGame() {
     matchEnd = 0;
     pendingPromotion = null;
     hidePromotionModal();
+    clearMovePop();
     resetPositionState();
     state.time1 = state.startTime1;
     state.time2 = state.startTime2;
@@ -566,6 +593,7 @@ function startChessMatch() {
     matchEnd = 0;
     pendingPromotion = null;
     hidePromotionModal();
+    clearMovePop();
     resetPositionState();
     state.time1 = state.startTime1;
     state.time2 = state.startTime2;
